@@ -3029,6 +3029,34 @@ export type Database = {
     }
     Functions: {
       accept_challenge: { Args: { p_challenge_id: string }; Returns: Json }
+      admin_approve_venue_request: {
+        Args: {
+          p_address: string
+          p_formats: Database["public"]["Enums"]["team_format"][]
+          p_id: string
+          p_name: string
+          p_zone_id: string
+        }
+        Returns: string
+      }
+      admin_count_pending_venue_requests: { Args: never; Returns: number }
+      admin_link_venue_request: {
+        Args: { p_id: string; p_venue_id: string }
+        Returns: undefined
+      }
+      admin_list_venue_requests: { Args: { p_status?: string }; Returns: Json }
+      admin_reject_venue_request: {
+        Args: { p_id: string; p_reason: string }
+        Returns: undefined
+      }
+      admin_resolve_city_request: {
+        Args: { p_id: string; p_zone_id: string }
+        Returns: undefined
+      }
+      admin_set_venue_request_location: {
+        Args: { p_id: string; p_lat: number; p_lng: number }
+        Returns: undefined
+      }
       admin_connect_instagram_account: {
         Args: {
           p_access_token: string

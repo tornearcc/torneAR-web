@@ -28,13 +28,13 @@ const MORE_GROUPS = NAV_GROUPS.map((group) => ({
  *
  * Colas y Más abren una hoja desde abajo en vez de navegar, porque cada uno
  * agrupa varias pantallas. La tarjeta amarilla de Colas suma los pendientes
- * de las tres: desde cualquier pantalla se ve si hay algo para decidir.
+ * de todas: desde cualquier pantalla se ve si hay algo para decidir.
  */
 export function MobileNav({ username, counts }: { username: string; counts: QueueCounts }) {
   const pathname = usePathname();
   const [sheet, setSheet] = useState<SheetKind | null>(null);
 
-  const totalPending = counts.disputes + counts.woClaims + counts.reports;
+  const totalPending = counts.disputes + counts.woClaims + counts.reports + counts.venueRequests;
   const inQueues = QUEUE_ITEMS.some((item) => isItemActive(item.href, pathname));
   const inMore = MORE_GROUPS.some((g) => g.items.some((i) => isItemActive(i.href, pathname)));
 

@@ -6,6 +6,7 @@ import {
   HeartPulse,
   ImageIcon,
   LayoutDashboard,
+  MapPinPlus,
   Radar,
   Scale,
   Settings,
@@ -47,6 +48,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { href: "/dashboard/disputes", label: "Disputas", icon: Scale, badge: "disputes" },
       { href: "/dashboard/wo-claims", label: "Reclamos WO", icon: Flag, badge: "woClaims" },
       { href: "/dashboard/moderation", label: "Moderación", icon: ShieldAlert, badge: "reports" },
+      { href: "/dashboard/venue-requests", label: "Pedidos de canchas", icon: MapPinPlus, badge: "venueRequests" },
     ],
   },
   {
