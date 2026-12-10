@@ -78,7 +78,8 @@ export function parseMapsCoords(url: string): LatLng | null {
 function allowedUrl(raw: string, base?: string): URL | null {
   try {
     const url = new URL(raw, base);
-    if (url.protocol !== "https:") return null;
+    // Solo https al puerto por defecto: un puerto explícito no es un link de Maps.
+    if (url.protocol !== "https:" || url.port !== "") return null;
     return ALLOWED_MAPS_HOSTS.includes(url.hostname) ? url : null;
   } catch {
     return null;
@@ -105,6 +106,10 @@ export async function resolveMapsLink(url: string, fetchImpl: typeof fetch = fet
     } catch {
       return null;
     }
+
+    // Solo importan el estado y el Location: el cuerpo se descarta para no
+    // dejar la conexión ocupada.
+    void response.body?.cancel().catch(() => {});
 
     const location = response.headers.get("location");
     if (response.status < 300 || response.status >= 400 || !location) return null;
