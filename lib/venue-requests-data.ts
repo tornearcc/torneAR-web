@@ -121,6 +121,13 @@ export async function fetchVenueRequests(
   return listRequests(supabase, view);
 }
 
+/** Total de pendientes (la lista corta en 100). null si falla el conteo. */
+export async function fetchPendingVenueRequestCount(): Promise<number | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_count_pending_venue_requests");
+  return error || typeof data !== "number" ? null : data;
+}
+
 export async function fetchZoneOptions(): Promise<ZoneOption[]> {
   const supabase = await createClient();
   const { data } = await supabase.from("zones").select("id, name").eq("is_active", true).order("name");
