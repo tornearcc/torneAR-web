@@ -1,5 +1,11 @@
 import { requireAdminAuth } from "@/lib/admin-guard";
-import { fetchVenueRequests, fetchZoneOptions, type VenueRequestView } from "@/lib/venue-requests-data";
+import {
+  fetchPendingVenueRequestCount,
+  fetchVenueRequests,
+  fetchZoneOptions,
+  type VenueRequestView,
+} from "@/lib/venue-requests-data";
+import { pendingSummary } from "@/lib/venue-requests-summary";
 import { VenueRequestsQueue } from "@/components/admin/VenueRequestsQueue";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageTransition } from "@/components/ui/PageTransition";
@@ -22,8 +28,12 @@ export default async function VenueRequestsPage({
   const params = await searchParams;
   const view: VenueRequestView = params.ver === "resueltos" ? "RESUELTOS" : "PENDIENTE";
 
-  const [{ requests, error }, zones] = await Promise.all([fetchVenueRequests(view), fetchZoneOptions()]);
-  const pendingCount = view === "PENDIENTE" ? requests.length : undefined;
+  const [{ requests, error }, zones, pendingTotal] = await Promise.all([
+    fetchVenueRequests(view),
+    fetchZoneOptions(),
+    fetchPendingVenueRequestCount(),
+  ]);
+  const pendingCount = pendingTotal ?? (view === "PENDIENTE" ? requests.length : undefined);
 
   return (
     <PageTransition>
@@ -33,7 +43,7 @@ export default async function VenueRequestsPage({
           error
             ? "Canchas y ciudades que pide la gente desde la app."
             : view === "PENDIENTE"
-              ? `${requests.length} pedido${requests.length === 1 ? "" : "s"} pendiente${requests.length === 1 ? "" : "s"}.`
+              ? pendingSummary(pendingTotal, requests.length)
               : "Últimos 100 pedidos resueltos."
         }
       />
