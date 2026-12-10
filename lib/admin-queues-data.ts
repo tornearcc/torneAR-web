@@ -306,6 +306,8 @@ export interface QueueCounts {
   woClaims: number;
   disputes: number;
   reports: number;
+  /** Pedidos de canchas y ciudades sin resolver («Sumar una cancha», 10/12). */
+  venueRequests: number;
 }
 
 /**
@@ -323,11 +325,16 @@ export interface QueueCounts {
  * simplemente no se muestran.
  */
 export async function fetchQueueCounts(): Promise<QueueCounts> {
-  const { data } = await fetchOverviewKpis();
+  const supabase = await createClient();
+  const [{ data }, venueRequests] = await Promise.all([
+    fetchOverviewKpis(),
+    supabase.rpc("admin_count_pending_venue_requests"),
+  ]);
 
   return {
     woClaims: data?.wo_claims_pending ?? 0,
     disputes: data?.disputes_pending ?? 0,
     reports: data?.reports_pending ?? 0,
+    venueRequests: venueRequests.data ?? 0,
   };
 }
