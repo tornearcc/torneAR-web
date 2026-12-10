@@ -31,7 +31,8 @@ const TIMEOUT_MS = 5000;
 const NUM = String.raw`(-?\d{1,3}(?:\.\d+)?)`;
 const PLACE_RE = new RegExp(String.raw`!3d${NUM}!4d${NUM}`);
 const AT_RE = new RegExp(String.raw`@${NUM},${NUM}`);
-const QUERY_RE = new RegExp(String.raw`[?&](?:q|query|ll)=${NUM},\+?${NUM}(?:[&#]|$)`);
+// `ll` no: es el centro del mapa, no un pin.
+const QUERY_RE = new RegExp(String.raw`[?&](?:q|query)=${NUM},\+?${NUM}(?:[&#]|$)`);
 
 function inArgentina({ lat, lng }: LatLng): boolean {
   return lat >= -56 && lat <= -21 && lng >= -74 && lng <= -53;
@@ -45,10 +46,26 @@ function safeDecode(url: string): string {
   }
 }
 
-/** Busca coordenadas en la URL: `!3d…!4d…` (el lugar), `@lat,lng` (la cámara) o `q=lat,lng`. */
+/**
+ * Busca coordenadas en la URL: `!3d…!4d…` (el lugar), `@lat,lng` o `q=lat,lng`.
+ *
+ * El `@` es dónde está centrado el mapa. Solo vale en un lugar (`/maps/place/…`)
+ * o en la vista simple (`/maps/@…`). En una búsqueda o un recorrido
+ * (`/maps/search/`, `/maps/dir/`) no dice dónde está la cancha: devuelve null y
+ * el admin la ubica a mano.
+ */
 export function parseMapsCoords(url: string): LatLng | null {
+  let path: string;
+  try {
+    path = new URL(url).pathname;
+  } catch {
+    return null;
+  }
+  if (/\/maps\/(dir|search)\//.test(path)) return null;
+  const patterns = /^\/maps\/(place\/|@)/.test(path) ? [PLACE_RE, AT_RE, QUERY_RE] : [PLACE_RE, QUERY_RE];
+
   const text = safeDecode(url);
-  for (const re of [PLACE_RE, AT_RE, QUERY_RE]) {
+  for (const re of patterns) {
     const m = re.exec(text);
     if (!m) continue;
     const coords = { lat: Number(m[1]), lng: Number(m[2]) };

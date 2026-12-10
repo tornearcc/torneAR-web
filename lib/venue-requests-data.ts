@@ -1,13 +1,13 @@
 import { createClient } from "@/lib/supabase/server";
-import { resolveMapsLink } from "@/lib/maps-link";
 import type { Database } from "@/types/supabase";
 
 /**
  * Pedidos de canchas y ciudades («Sumar una cancha», 10/12). Toda la lógica
  * vive en Postgres (`admin_*_venue_request*`, 20261210190100), con la sesión
- * del admin. Acá se lee y, para los pedidos que llegaron solo con link de
- * Google Maps, se sacan las coordenadas del lado del servidor (ver
- * `lib/maps-link.ts`) y se guardan antes de mostrar la cola.
+ * del admin. Acá solo se lee: las coordenadas de un link de Google Maps se
+ * sacan con el botón «Sacar coordenadas del link» (`resolveVenueRequestLinkAction`),
+ * no al cargar la página, para no repetir pedidos a Google con links que no
+ * resuelven ni demorar la cola.
  */
 
 export type TeamFormat = Database["public"]["Enums"]["team_format"];
@@ -30,7 +30,7 @@ export interface VenueRequestRow {
   formats: TeamFormat[];
   lat: number | null;
   lng: number | null;
-  locationSource: "GPS" | "MAPS_LINK" | null;
+  locationSource: "GPS" | "MAPS_LINK" | "ADMIN" | null;
   mapsUrl: string | null;
   notes: string | null;
   status: "PENDIENTE" | "APROBADO" | "YA_EXISTIA" | "RECHAZADO";
@@ -47,9 +47,6 @@ export interface ZoneOption {
   id: string;
   name: string;
 }
-
-/** Cuántos links se resuelven por carga, para no demorar la página. */
-const MAX_LINKS_PER_LOAD = 10;
 
 interface RawRow {
   id: string;
@@ -121,30 +118,7 @@ export async function fetchVenueRequests(
   view: VenueRequestView = "PENDIENTE",
 ): Promise<{ requests: VenueRequestRow[]; error: string | null }> {
   const supabase = await createClient();
-  const first = await listRequests(supabase, view);
-  if (first.error || view !== "PENDIENTE") return first;
-
-  const toResolve = first.requests
-    .filter((r) => r.kind === "CANCHA" && r.lat === null && r.mapsUrl)
-    .slice(0, MAX_LINKS_PER_LOAD);
-  if (toResolve.length === 0) return first;
-
-  const resolved = await Promise.all(
-    toResolve.map(async (r) => {
-      const coords = await resolveMapsLink(r.mapsUrl as string);
-      if (!coords) return false;
-      const { error } = await supabase.rpc("admin_set_venue_request_location", {
-        p_id: r.id,
-        p_lat: coords.lat,
-        p_lng: coords.lng,
-      });
-      if (error) console.error("[admin] admin_set_venue_request_location falló:", error.message);
-      return !error;
-    }),
-  );
-
-  // Con coordenadas nuevas, la lista se vuelve a pedir para traer las canchas cercanas.
-  return resolved.some(Boolean) ? listRequests(supabase, view) : first;
+  return listRequests(supabase, view);
 }
 
 export async function fetchZoneOptions(): Promise<ZoneOption[]> {

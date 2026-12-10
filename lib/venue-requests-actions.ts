@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { requireAdminAction } from "@/lib/admin-guard";
+import { resolveMapsLink } from "@/lib/maps-link";
 import type { ActionResult } from "@/lib/admin-queues-actions";
 import { createClient } from "@/lib/supabase/route-handler";
 import type { TeamFormat } from "@/lib/venue-requests-data";
@@ -21,6 +22,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   WRONG_KIND: "Esta acción no corresponde a este tipo de pedido.",
   LOCATION_REQUIRED: "El pedido no tiene coordenadas: cargalas antes de aprobar.",
   OUT_OF_RANGE: "Esas coordenadas no caen en Argentina.",
+  INVALID_SOURCE: "Este pedido no tiene link de Google Maps.",
   REASON_REQUIRED: "Escribí el motivo (hasta 300 caracteres).",
   NAME_INVALID: "El nombre tiene que tener entre 2 y 80 caracteres.",
   ZONE_REQUIRED: "Elegí una zona de la lista.",
@@ -117,8 +119,38 @@ export async function setVenueRequestLocationAction(input: {
     p_id: input.id,
     p_lat: input.lat,
     p_lng: input.lng,
+    p_source: "ADMIN",
   });
   if (error) return toError("admin_set_venue_request_location", error.message);
   revalidatePath("/dashboard/venue-requests");
   return { ok: true, message: "Coordenadas guardadas." };
+}
+
+/**
+ * Sigue el link de Google Maps que pegó la persona (ver `lib/maps-link.ts`:
+ * solo hosts de Google, 5 saltos, 5 s) y guarda las coordenadas como
+ * MAPS_LINK. La RPC exige que el pedido tenga link.
+ */
+export async function resolveVenueRequestLinkAction(input: { id: string; mapsUrl: string }): Promise<ActionResult> {
+  const auth = await requireAdminAction();
+  if (!auth.ok) return { ok: false, error: auth.error };
+
+  const coords = await resolveMapsLink(input.mapsUrl);
+  if (!coords) {
+    return {
+      ok: false,
+      error: "El link no trae la ubicación de la cancha. Abrilo, ubicala en el mapa y cargá las coordenadas a mano.",
+    };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_set_venue_request_location", {
+    p_id: input.id,
+    p_lat: coords.lat,
+    p_lng: coords.lng,
+    p_source: "MAPS_LINK",
+  });
+  if (error) return toError("admin_set_venue_request_location", error.message);
+  revalidatePath("/dashboard/venue-requests");
+  return { ok: true, message: `Coordenadas del link: ${coords.lat}, ${coords.lng}.` };
 }

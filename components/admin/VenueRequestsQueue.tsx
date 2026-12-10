@@ -12,6 +12,7 @@ import {
   linkVenueRequestAction,
   rejectVenueRequestAction,
   resolveCityRequestAction,
+  resolveVenueRequestLinkAction,
   setVenueRequestLocationAction,
 } from "@/lib/venue-requests-actions";
 import type { TeamFormat, VenueRequestRow, ZoneOption } from "@/lib/venue-requests-data";
@@ -44,10 +45,17 @@ function formatDateTime(iso: string): string {
   });
 }
 
-function mapsHref(r: VenueRequestRow): string | null {
-  if (r.lat !== null && r.lng !== null) return `https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}`;
-  return r.mapsUrl;
+function coordsHref(r: VenueRequestRow): string | null {
+  if (r.lat === null || r.lng === null) return null;
+  return `https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}`;
 }
+
+/** De dónde salieron las coordenadas: el admin decide si confía antes de aprobar. */
+const SOURCE_LABELS: Record<NonNullable<VenueRequestRow["locationSource"]>, string> = {
+  GPS: "GPS del teléfono de quien pidió: puede haberlo hecho desde otro lado",
+  MAPS_LINK: "sacadas del link que pegó",
+  ADMIN: "cargadas a mano por un admin",
+};
 
 function useAction() {
   const [isPending, startTransition] = useTransition();
@@ -184,9 +192,9 @@ function ApproveForm({ request, zones, onDone }: { request: VenueRequestRow; zon
   );
 }
 
-function LocationForm({ id }: { id: string }) {
-  const [lat, setLat] = useState("");
-  const [lng, setLng] = useState("");
+function LocationForm({ id, lat: initialLat, lng: initialLng }: { id: string; lat: number | null; lng: number | null }) {
+  const [lat, setLat] = useState(initialLat === null ? "" : String(initialLat));
+  const [lng, setLng] = useState(initialLng === null ? "" : String(initialLng));
   const { isPending, run } = useAction();
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -199,7 +207,7 @@ function LocationForm({ id }: { id: string }) {
         disabled={isPending || !lat || !lng}
         onClick={() => run(() => setVenueRequestLocationAction({ id, lat: Number(lat), lng: Number(lng) }))}
       >
-        Guardar coordenadas
+        {initialLat === null ? "Guardar coordenadas" : "Corregir coordenadas"}
       </Button>
     </div>
   );
@@ -208,7 +216,7 @@ function LocationForm({ id }: { id: string }) {
 function CourtCard({ request, zones }: { request: VenueRequestRow; zones: ZoneOption[] }) {
   const [panel, setPanel] = useState<"approve" | "reject" | null>(null);
   const { isPending, run } = useAction();
-  const href = mapsHref(request);
+  const href = coordsHref(request);
   const pending = request.status === "PENDIENTE";
 
   return (
@@ -227,20 +235,47 @@ function CourtCard({ request, zones }: { request: VenueRequestRow; zones: ZoneOp
         <p className="text-sm text-chalk-dim">{request.venueName ?? request.rejectReason}</p>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-3 text-sm">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         {href ? (
           <a href={href} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-chalk underline underline-offset-4">
-            <ExternalLink className="size-3.5" aria-hidden="true" /> Abrir en Google Maps
+            <ExternalLink className="size-3.5" aria-hidden="true" /> Ver las coordenadas en el mapa
+          </a>
+        ) : null}
+        {request.mapsUrl ? (
+          <a
+            href={request.mapsUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-1 text-chalk underline underline-offset-4"
+          >
+            <ExternalLink className="size-3.5" aria-hidden="true" /> Link que pegó
           </a>
         ) : null}
         <span className="text-chalk-faint">
-          {request.lat !== null ? `${request.lat}, ${request.lng} (${request.locationSource === "GPS" ? "GPS" : "del link"})` : "Sin coordenadas"}
+          {request.lat !== null
+            ? `${request.lat}, ${request.lng} · ${request.locationSource ? SOURCE_LABELS[request.locationSource] : "origen desconocido"}`
+            : "Sin coordenadas"}
         </span>
       </div>
 
       {pending ? (
         <>
-          {request.lat === null ? <LocationForm id={request.id} /> : null}
+          <div className="flex flex-wrap items-center gap-2">
+            <LocationForm key={`${request.lat},${request.lng}`} id={request.id} lat={request.lat} lng={request.lng} />
+            {request.mapsUrl && !(request.locationSource === "MAPS_LINK" && request.lat !== null) ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={isPending}
+                onClick={() =>
+                  run(() => resolveVenueRequestLinkAction({ id: request.id, mapsUrl: request.mapsUrl as string }))
+                }
+              >
+                Sacar coordenadas del link
+              </Button>
+            ) : null}
+          </div>
 
           {request.nearby.length > 0 ? (
             <div className="flex flex-col gap-1.5">

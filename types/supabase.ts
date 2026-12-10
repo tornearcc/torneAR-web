@@ -3054,7 +3054,7 @@ export type Database = {
         Returns: undefined
       }
       admin_set_venue_request_location: {
-        Args: { p_id: string; p_lat: number; p_lng: number }
+        Args: { p_id: string; p_lat: number; p_lng: number; p_source?: string }
         Returns: undefined
       }
       admin_connect_instagram_account: {
