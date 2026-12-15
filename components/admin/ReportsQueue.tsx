@@ -84,6 +84,9 @@ const ENTITY_LABEL: Record<ReportRow["reported_entity_type"], string> = {
   MARKET_TEAM_POST: "Oferta de equipo",
   MARKET_PLAYER_POST: "Oferta de jugador",
   TEAM: "Equipo",
+  // Torneos (tanda 2): no hay botón de eliminar; se resuelve con el organizador o suspendiendo la cuenta.
+  TOURNAMENT: "Torneo",
+  TOURNAMENT_PLAYER: "Jugador de torneo",
 };
 
 /** Las dos mitades del circuito de moderación de cuentas. */
