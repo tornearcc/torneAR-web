@@ -14,6 +14,7 @@ import {
   Shield,
   ShieldAlert,
   TrendingUp,
+  Trophy,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -67,6 +68,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       { href: "/dashboard/users", label: "Usuarios", icon: Users },
       { href: "/dashboard/teams", label: "Equipos", icon: Shield },
+      { href: "/dashboard/organizers", label: "Organizadores", icon: Trophy },
       { href: "/dashboard/seasons", label: "Temporadas", icon: CalendarRange },
       { href: "/dashboard/health", label: "Salud", icon: HeartPulse },
       { href: "/dashboard/settings", label: "Configuración", icon: Settings },

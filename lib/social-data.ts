@@ -57,6 +57,36 @@ export async function fetchSocialAccounts(): Promise<Result<SocialAccountRow[]>>
   return { data: data ?? [], error: null };
 }
 
+/**
+ * Por qué la última corrida de Instagram no guardó las estadísticas por
+ * publicación, o `null` si las guardó. `instagram-sync` deja el motivo en
+ * `raw.media_error` y sigue con el resto, así que `last_sync_error` no lo
+ * muestra. Se mira solo la última corrida: cuando una sale bien, se va solo.
+ */
+export interface MediaSyncError {
+  reason: string;
+  day: string;
+}
+
+export async function fetchInstagramMediaError(accountId: string): Promise<MediaSyncError | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("social_metrics_daily")
+    .select("captured_at, media_error:raw->>media_error")
+    .eq("account_id", accountId)
+    .eq("source", "api")
+    .order("captured_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    console.error("[social] lectura de media_error falló:", error.message);
+    return null;
+  }
+
+  return data?.media_error ? { reason: data.media_error, day: data.captured_at } : null;
+}
+
 export interface SocialMetricPoint {
   day: string;
   followers: number | null;

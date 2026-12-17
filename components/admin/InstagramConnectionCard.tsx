@@ -4,9 +4,11 @@ import { useState, useTransition } from "react";
 import { CheckCircle2, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 
+import { formatDay } from "@/components/charts/chart-theme";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { disconnectInstagramAction } from "@/lib/social-actions";
+import type { MediaSyncError } from "@/lib/social-data";
 import { cn } from "@/lib/utils";
 import type { Database } from "@/types/supabase";
 
@@ -33,7 +35,13 @@ function formatRelative(iso: string): string {
  * que alimenta — reconectar o desconectar no toca el histórico de
  * `social_metrics_daily`, sólo el token en Vault.
  */
-export function InstagramConnectionCard({ account }: { account: SocialAccountRow }) {
+export function InstagramConnectionCard({
+  account,
+  mediaError,
+}: {
+  account: SocialAccountRow;
+  mediaError: MediaSyncError | null;
+}) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -96,6 +104,13 @@ export function InstagramConnectionCard({ account }: { account: SocialAccountRow
         {account.last_sync_error ? (
           <p className="mt-1 max-w-md text-xs text-danger-error">
             Último intento falló: {account.last_sync_error}
+          </p>
+        ) : null}
+
+        {isConnected && mediaError ? (
+          <p className="mt-1 max-w-md text-xs text-danger-error">
+            No se guardaron las estadísticas por publicación ({formatDay(mediaError.day)}). Motivo:{" "}
+            {mediaError.reason}
           </p>
         ) : null}
       </div>

@@ -3111,6 +3111,10 @@ export type Database = {
         Args: { p_note: string | null; p_profile_id: string; p_status: string }
         Returns: undefined
       }
+      admin_set_tournament_organizer: {
+        Args: { p_enabled: boolean; p_profile_id: string }
+        Returns: undefined
+      }
       admin_verify_ambassador_follow: {
         Args: { p_profile_id: string; p_verified: boolean }
         Returns: undefined
@@ -3482,6 +3486,17 @@ export type Database = {
           is_ambassador: boolean
           profile_id: string
           referred_count: number
+          username: string
+        }[]
+      }
+      dashboard_tournament_organizers: {
+        Args: never
+        Returns: {
+          enabled_at: string
+          full_name: string
+          profile_id: string
+          revoked_at: string | null
+          tournaments: Json
           username: string
         }[]
       }
