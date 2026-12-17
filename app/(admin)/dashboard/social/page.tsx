@@ -1,6 +1,7 @@
 import { requireAdminAuth } from "@/lib/admin-guard";
 
 import {
+  fetchInstagramMediaError,
   fetchSocialAccounts,
   fetchSocialTimeseries,
   firstKnownFollowers,
@@ -79,6 +80,8 @@ export default async function SocialPage({
   // Con la cuenta conectada, Instagram muestra sus estadísticas (P2-8); las
   // demás plataformas siguen con el snapshot manual.
   const instagramConnected = isInstagram && instagramAccount?.access_token_secret_id != null;
+  const mediaError =
+    instagramConnected && instagramAccount ? await fetchInstagramMediaError(instagramAccount.id) : null;
   const totals = totalsOf(insightsResult.data);
   const igClicks = clicksResult.error
     ? null
@@ -118,7 +121,7 @@ export default async function SocialPage({
       ) : null}
 
       {platform === "instagram" && instagramAccount ? (
-        <InstagramConnectionCard account={instagramAccount} />
+        <InstagramConnectionCard account={instagramAccount} mediaError={mediaError} />
       ) : null}
 
       {instagramConnected ? (
