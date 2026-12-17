@@ -20,6 +20,8 @@ const CHANNEL_LABELS: Record<string, string> = {
   embajador: "Programa de embajadores",
   // Botones de la web del estadio (/estadio, serie «Del potrero al estadio»).
   estadio: "Web del estadio",
+  // QR del folleto A6 que se da en mano en las canchas (P3-57); los stickers van por `cancha`.
+  folleto: "Folleto (canchas)",
 };
 
 const LINK_BASE = "tornear.vercel.app/d/";
