@@ -66,7 +66,7 @@ export default function LandingPage() {
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand-primary opacity-60" />
                 <span className="relative inline-flex size-2 rounded-full bg-brand-primary" />
               </span>
-              Clausura 2026 en juego
+              Temporada Fundadores en juego
             </p>
 
             <h1 className="font-display text-balance text-5xl leading-[0.92] font-extrabold tracking-tight text-neutral-on-surface uppercase sm:text-7xl lg:text-[5.5rem]">
