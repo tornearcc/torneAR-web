@@ -17,6 +17,8 @@ type TournamentInvitePageProps = {
 
 const VIEW_DESCRIPTION =
   "Mirá el fixture, la tabla y los goleadores en torneAR. Gratis para iPhone y Android.";
+const CLAIM_DESCRIPTION =
+  "Bajate torneAR y reclamá tu equipo con el código: queda a tu nombre y suma al ranking. Gratis para iPhone y Android.";
 const JOIN_DESCRIPTION =
   "Bajate torneAR, creá tu equipo y anotalo con el código del torneo. Gratis para iPhone y Android.";
 
@@ -25,19 +27,40 @@ export async function generateMetadata({
   searchParams,
 }: TournamentInvitePageProps): Promise<Metadata> {
   const { id } = await params;
-  const { name, code } = resolveTournamentInvite(id, await searchParams);
-  const title = code
-    ? `Anotá tu equipo en ${name ?? "el torneo"}`
-    : `${name ?? "Torneo"} en torneAR`;
-  const description = code ? JOIN_DESCRIPTION : VIEW_DESCRIPTION;
+  const { name, code, claimCode, teamName } = resolveTournamentInvite(
+    id,
+    await searchParams,
+  );
+  const title = claimCode
+    ? `Reclamá ${teamName ?? "tu equipo"} en torneAR`
+    : code
+      ? `Anotá tu equipo en ${name ?? "el torneo"}`
+      : `${name ?? "Torneo"} en torneAR`;
+  const description = claimCode
+    ? CLAIM_DESCRIPTION
+    : code
+      ? JOIN_DESCRIPTION
+      : VIEW_DESCRIPTION;
 
   return {
     title,
     description,
     // Cada torneo se comparte de mano en mano: no hace falta que Google lo liste.
     robots: { index: false },
-    openGraph: { title, description, siteName: "torneAR", locale: "es_AR", type: "website", images: [OG_IMAGE] },
-    twitter: { card: "summary_large_image", title, description, images: [OG_IMAGE.url] },
+    openGraph: {
+      title,
+      description,
+      siteName: "torneAR",
+      locale: "es_AR",
+      type: "website",
+      images: [OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [OG_IMAGE.url],
+    },
   };
 }
 
@@ -46,17 +69,25 @@ export default async function TournamentInvitePage({
   searchParams,
 }: TournamentInvitePageProps) {
   const { id } = await params;
-  const { name, code, appDeepLink } = resolveTournamentInvite(id, await searchParams);
-  const steps = code
+  const { name, code, claimCode, teamName, appDeepLink } =
+    resolveTournamentInvite(id, await searchParams);
+  const shownCode = claimCode ?? code;
+  const steps = claimCode
     ? [
         "Bajate torneAR y creá tu cuenta.",
-        "Creá tu equipo, o pedí entrar si ya existe.",
-        "Volvé a tocar este link y anotá tu equipo con el código de abajo.",
+        "Volvé a tocar este link: se abre «Reclamar mi equipo» con el código cargado.",
+        "O en la app: Equipo › Unirme a un equipo, y pegá el código de abajo.",
       ]
-    : [
-        "Bajate torneAR y creá tu cuenta.",
-        "Volvé a tocar este link: se abre el torneo en la app.",
-      ];
+    : code
+      ? [
+          "Bajate torneAR y creá tu cuenta.",
+          "Creá tu equipo, o pedí entrar si ya existe.",
+          "Volvé a tocar este link y anotá tu equipo con el código de abajo.",
+        ]
+      : [
+          "Bajate torneAR y creá tu cuenta.",
+          "Volvé a tocar este link: se abre el torneo en la app.",
+        ];
 
   return (
     <section className="relative isolate overflow-hidden">
@@ -69,19 +100,35 @@ export default async function TournamentInvitePage({
           </p>
 
           <h1 className="font-display w-full text-5xl leading-[0.92] font-extrabold tracking-tight text-neutral-on-surface uppercase [overflow-wrap:anywhere] sm:text-7xl">
-            {code ? (
+            {claimCode ? (
               <>
-                Anotá tu equipo en
+                Reclamá tu equipo
                 <br />
+                <span className="text-brand-primary">
+                  {teamName ?? "en torneAR"}
+                </span>
               </>
-            ) : null}
-            <span className="text-brand-primary">{name ?? "el torneo"}</span>
+            ) : (
+              <>
+                {code ? (
+                  <>
+                    Anotá tu equipo en
+                    <br />
+                  </>
+                ) : null}
+                <span className="text-brand-primary">
+                  {name ?? "el torneo"}
+                </span>
+              </>
+            )}
           </h1>
 
           <p className="max-w-md text-lg text-neutral-on-surface-variant">
-            {code
-              ? "El torneo se sigue en torneAR: fixture, resultados, tabla y goleadores en el celular."
-              : "El fixture, los resultados, la tabla y los goleadores están en torneAR."}
+            {claimCode
+              ? "El organizador cargó tu equipo en el torneo. Reclamalo con el código: queda a tu nombre, invitás a tus compañeros y suma al ranking."
+              : code
+                ? "El torneo se sigue en torneAR: fixture, resultados, tabla y goleadores en el celular."
+                : "El fixture, los resultados, la tabla y los goleadores están en torneAR."}
           </p>
 
           <ol className="flex w-full max-w-md flex-col gap-3 text-neutral-on-surface">
@@ -97,16 +144,18 @@ export default async function TournamentInvitePage({
 
           <StoreButtons />
 
-          {code ? (
+          {shownCode ? (
             <div className="w-full max-w-md rounded-xl border border-neutral-outline-variant bg-surface-container p-4">
               <p className="text-xs font-bold tracking-widest text-neutral-outline uppercase">
-                Código del torneo
+                {claimCode
+                  ? "Código para reclamar el equipo"
+                  : "Código del torneo"}
               </p>
               <p className="font-display mt-1 text-3xl font-extrabold tracking-widest break-all text-brand-primary">
-                {code}
+                {shownCode}
               </p>
               <div className="mt-3">
-                <CopyCodeButton code={code} />
+                <CopyCodeButton code={shownCode} />
               </div>
             </div>
           ) : null}
