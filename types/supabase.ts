@@ -3115,6 +3115,10 @@ export type Database = {
         Args: { p_enabled: boolean; p_profile_id: string }
         Returns: undefined
       }
+      admin_mark_ambassador_not_following: {
+        Args: { p_profile_id: string }
+        Returns: undefined
+      }
       admin_verify_ambassador_follow: {
         Args: { p_profile_id: string; p_verified: boolean }
         Returns: undefined
@@ -3280,6 +3284,7 @@ export type Database = {
           debut_state: string
           earned: number
           email: string
+          follow_missing_at: string
           follow_verified_at: string
           full_name: string
           instagram: string

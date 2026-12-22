@@ -83,7 +83,7 @@ export default async function AmbassadorsPage() {
             label="Follows por verificar"
             value={summary?.pending_follow_checks ?? 0}
             tone={(summary?.pending_follow_checks ?? 0) > 0 ? "warning" : "neutral"}
-            hint="embajadores activos"
+            hint="activos que nadie revisó todavía"
           />
           <StatCard
             label="Premios pendientes"
