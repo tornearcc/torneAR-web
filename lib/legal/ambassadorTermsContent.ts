@@ -7,16 +7,21 @@
  * Embajadores. Texto de docs/legales/TorneAR_Programa_de_Embajadores_V2_Final.docx
  * (carpeta del proyecto, fuera de los repos). La versión (`ambassador_terms_version` en `app_settings`)
  * es 2; si se cambia el texto, subir las dos.
+ *
+ * Excepción, 22/12/2026: aclaración en los arts. 5 y 7 (los torneos no cuentan)
+ * sin subir la versión ni pedir una nueva aceptación. No había premios ni equipos
+ * traídos, así que no le quita nada a nadie. El sistema lo controla desde la
+ * migración 20261222180000 de la app.
  */
 
 import type { LegalSection } from "./termsContent";
 
 export const AMBASSADOR_TERMS_VERSION = 2;
 
-export const AMBASSADOR_TERMS_LAST_UPDATED = "29 de Octubre, 2026";
+export const AMBASSADOR_TERMS_LAST_UPDATED = "22 de Diciembre, 2026";
 
 export const AMBASSADOR_TERMS_INTRO =
-  "Estas son las bases del Programa de Embajadores de torneAR (versión 2). Reemplazan a la versión 1, vigente desde el 22 de octubre de 2026. Inscribirte desde la app implica aceptarlas. Te recomendamos leerlas completas antes de anotarte.";
+  "Estas son las bases del Programa de Embajadores de torneAR (versión 2). Reemplazan a la versión 1, vigente desde el 22 de octubre de 2026. El 22 de diciembre de 2026 se aclaró en los artículos 5 y 7 que los torneos no cuentan para el Programa. Inscribirte desde la app implica aceptarlas. Te recomendamos leerlas completas antes de anotarte.";
 
 export const AMBASSADOR_TERMS_SECTIONS: LegalSection[] = [
   {
@@ -51,6 +56,7 @@ export const AMBASSADOR_TERMS_SECTIONS: LegalSection[] = [
     paragraphs: [
       "Se considerará «equipo referido» al equipo nuevo cuyo capitán consigne correctamente el usuario del embajador en el campo «¿Quién los invitó?» al crearlo, o dentro de las veinticuatro (24) horas siguientes, siempre antes de disputar cualquier partido. Transcurrido ese plazo o disputado el primer partido, la atribución no podrá agregarse ni modificarse, salvo corrección de un error técnico comprobado. A los efectos del Programa, un equipo solo será considerado «nuevo» si, al momento de disputar su primer partido válido, todos los integrantes de su plantel registrado no han disputado previamente ningún partido en TorneAR con otro equipo, bajo ningún formato. Si al menos uno de sus integrantes registra un partido previo con otro equipo, el equipo no será considerado nuevo a los fines del Programa. Los partidos amistosos que el propio equipo referido haya disputado antes de su primer partido válido no afectan esta condición.",
       "No podrá atribuirse un equipo al embajador si este lo integra o lo integró anteriormente. Tampoco devengará incentivo si el embajador integra el plantel del equipo referido al momento del partido computable. Cada equipo podrá atribuirse a un solo embajador; ante disputas se atenderá al registro electrónico verificable y se ofrecerá un canal de revisión.",
+      "No se considerará equipo referido al equipo creado o cargado por un organizador para inscribirlo en un torneo dentro de TorneAR, aunque después lo reclame su capitán o un integrante. El organizador de un torneo no generará incentivos por los equipos inscriptos en él.",
     ],
   },
   {
@@ -67,6 +73,7 @@ export const AMBASSADOR_TERMS_SECTIONS: LegalSection[] = [
     title: "7. Partido válido y controles objetivos",
     paragraphs: [
       "Se considerará «partido válido» exclusivamente al partido por Ranking finalizado con resultado cargado en la aplicación, check-in de ambos equipos y cantidad mínima de titulares con cuentas personales propias correspondiente al formato disputado: cinco (5) para Fútbol 5; seis (6) para Fútbol 6; siete (7) para Fútbol 7; ocho (8) para Fútbol 8; nueve (9) para Fútbol 9; y once (11) para Fútbol 11. Los partidos amistosos no serán computables a los fines del Programa. Tampoco se computarán partidos contra equipos de demostración de las tiendas.",
+      "Los partidos de torneos administrados desde la sección Torneos de TorneAR no son computables a los fines del Programa.",
       "Cada jugador podrá computarse una sola vez en todo el Programa. A efectos de alcanzar el mínimo requerido no se contarán el propio embajador ni los integrantes de su equipo propio. Los resultados rectificados, anulados o afectados por fraude podrán revisarse con fundamento documentado. Estas verificaciones tienen exclusivamente fines de liquidación del Programa y no implican dirección ni certificación deportiva general por TorneAR.",
     ],
   },

@@ -191,6 +191,10 @@ export default function AmbassadorsPage() {
               por ranking. Los amistosos no cuentan.
             </li>
             <li>
+              Los torneos no cuentan: ni sus partidos ni los equipos que carga un organizador. Si organizás un torneo, no
+              cobrás por los equipos inscriptos en él.
+            </li>
+            <li>
               Todos los jugadores del equipo traído tienen que ser nuevos: que no hayan jugado antes con otro equipo
               en torneAR.
             </li>
