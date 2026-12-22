@@ -678,18 +678,20 @@ export async function setAmbassadorRewardStatusAction(input: {
   };
 }
 
-export async function verifyAmbassadorFollowAction(input: {
+export async function setAmbassadorFollowAction(input: {
   profileId: string;
-  verified: boolean;
+  follows: boolean;
 }): Promise<ActionResult> {
   const auth = await requireAdminAction();
   if (!auth.ok) return { ok: false, error: auth.error };
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("admin_verify_ambassador_follow", {
-    p_profile_id: input.profileId,
-    p_verified: input.verified,
-  });
+  const { error } = input.follows
+    ? await supabase.rpc("admin_verify_ambassador_follow", {
+        p_profile_id: input.profileId,
+        p_verified: true,
+      })
+    : await supabase.rpc("admin_mark_ambassador_not_following", { p_profile_id: input.profileId });
 
   if (error) {
     console.error("[admin] verificación de follow falló:", error.message);
@@ -700,7 +702,7 @@ export async function verifyAmbassadorFollowAction(input: {
 
   return {
     ok: true,
-    message: input.verified ? "Follow verificado." : "Verificación del follow quitada.",
+    message: input.follows ? "Marcado: sigue a @tornear.app." : "Marcado: no sigue a @tornear.app.",
   };
 }
 

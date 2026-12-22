@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { setAmbassadorStatusAction, verifyAmbassadorFollowAction } from "@/lib/admin-actions";
+import { setAmbassadorStatusAction, setAmbassadorFollowAction } from "@/lib/admin-actions";
 import { copyText } from "@/lib/copy-text";
 import { cn } from "@/lib/utils";
 import type { Database } from "@/types/supabase";
@@ -18,6 +18,12 @@ const money = new Intl.NumberFormat("es-AR", {
   style: "currency",
   currency: "ARS",
   maximumFractionDigits: 0,
+});
+
+const shortDate = new Intl.DateTimeFormat("es-AR", {
+  day: "2-digit",
+  month: "2-digit",
+  timeZone: "America/Argentina/Buenos_Aires",
 });
 
 const DEBUT_LABEL: Record<string, string> = {
@@ -35,13 +41,10 @@ export function AmbassadorsTable({ ambassadors }: { ambassadors: AmbassadorRow[]
   const [isPending, startTransition] = useTransition();
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  function toggleFollow(row: AmbassadorRow) {
+  function setFollow(row: AmbassadorRow, follows: boolean) {
     setBusyId(row.profile_id);
     startTransition(async () => {
-      const result = await verifyAmbassadorFollowAction({
-        profileId: row.profile_id,
-        verified: row.follow_verified_at === null,
-      });
+      const result = await setAmbassadorFollowAction({ profileId: row.profile_id, follows });
       setBusyId(null);
       if (result.ok) toast.success(result.message);
       else toast.error("No se pudo actualizar", { description: result.error });
@@ -95,6 +98,7 @@ export function AmbassadorsTable({ ambassadors }: { ambassadors: AmbassadorRow[]
           <tbody>
             {ambassadors.map((a) => {
               const verified = a.follow_verified_at !== null;
+              const missing = !verified && a.follow_missing_at !== null;
               const suspended = a.status === "SUSPENDIDO";
               const busy = isPending && busyId === a.profile_id;
               return (
@@ -127,11 +131,18 @@ export function AmbassadorsTable({ ambassadors }: { ambassadors: AmbassadorRow[]
                     <span
                       className={cn(
                         "inline-block rounded-[4px] px-2 py-0.5 text-[13px] font-medium",
-                        verified ? "border border-chalk-line text-go" : "bg-card-yellow text-on-card",
+                        verified && "border border-chalk-line text-go",
+                        missing && "border border-card-red/40 text-card-red",
+                        !verified && !missing && "bg-card-yellow text-on-card",
                       )}
                     >
-                      {verified ? "Sigue ✓" : "Verificar"}
+                      {verified ? "Sigue ✓" : missing ? "No sigue" : "Verificar"}
                     </span>
+                    {missing ? (
+                      <div className="mt-1 text-[13px] text-chalk-faint">
+                        revisado el {shortDate.format(new Date(a.follow_missing_at))}
+                      </div>
+                    ) : null}
                   </td>
                   <td data-label="Equipo propio" className="px-3 py-3 text-chalk-dim">
                     <div>
@@ -165,9 +176,16 @@ export function AmbassadorsTable({ ambassadors }: { ambassadors: AmbassadorRow[]
                   </td>
                   <td className="px-3 py-3">
                     <div className="flex flex-wrap gap-2">
-                      <Button size="xs" variant="outline" disabled={busy} onClick={() => toggleFollow(a)}>
-                        {verified ? "Quitar verificación" : "Marcar que sigue"}
-                      </Button>
+                      {!verified ? (
+                        <Button size="xs" variant="outline" disabled={busy} onClick={() => setFollow(a, true)}>
+                          Marcar que sigue
+                        </Button>
+                      ) : null}
+                      {!missing ? (
+                        <Button size="xs" variant="outline" disabled={busy} onClick={() => setFollow(a, false)}>
+                          Marcar que no sigue
+                        </Button>
+                      ) : null}
                       <Button
                         size="xs"
                         disabled={isPending}
