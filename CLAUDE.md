@@ -11,6 +11,6 @@
 ## Panel del organizador (`/organizador`)
 
 - Es el panel de torneos de la app, para la computadora. Vive en `app/organizador/` y `components/organizer/`, aparte del dashboard de administración. Plan y etapas: `../mvps/2-en-trabajo/01-torneos/plan-web-organizador.md`.
-- `lib/torneos/{tournament-helpers,tournaments-api,schemas,match-sheet,auth-error-messages}.ts` y `types/tornear-app.ts` son **copias** de la app: no se editan acá. Se cambian en `../tornear` y se corre `node scripts/sync-torneos.mjs`; `npm test` falla si quedaron viejas.
+- `lib/torneos/{tournament-helpers,tournaments-api,schemas,match-sheet,auth-error-messages,tournament-link,shield-presets}.ts` y `types/tornear-app.ts` son **copias** de la app: no se editan acá. Se cambian en `../tornear` y se corre `node scripts/sync-torneos.mjs`; `npm test` falla si quedaron viejas.
 - Usa un cliente de Supabase del navegador (`lib/torneos/client.ts`) con la clave pública. Los permisos los deciden las funciones de la base, no la web.
 - Para probar contra la base local, pasar `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` en la terminal al correr `next dev`.

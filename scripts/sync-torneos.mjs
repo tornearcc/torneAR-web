@@ -19,6 +19,8 @@ export const FILES = [
   ["lib/schemas/tournament.ts", "lib/torneos/schemas.ts"],
   ["lib/match-sheet.ts", "lib/torneos/match-sheet.ts"],
   ["lib/auth-error-messages.ts", "lib/torneos/auth-error-messages.ts"],
+  ["lib/tournament-link.ts", "lib/torneos/tournament-link.ts"],
+  ["lib/shield-presets.ts", "lib/torneos/shield-presets.ts"],
   ["types/supabase.ts", "types/tornear-app.ts"],
 ];
 

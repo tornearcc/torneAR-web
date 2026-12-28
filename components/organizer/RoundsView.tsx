@@ -246,7 +246,7 @@ function MatchRow({
   return (
     <li className="border-b border-chalk-line py-3.5">
       <p className="mb-2 text-sm tabular-nums text-chalk-dim">
-        {[m.scheduled_at ? `${formatMatchDay(m.scheduled_at)}, ${formatMatchTime(m.scheduled_at)}` : "Sin horario", m.venue_name, m.group_label ? `Zona ${m.group_label}` : null]
+        {[m.scheduled_at ? `${formatMatchDay(m.scheduled_at)}, ${formatMatchTime(m.scheduled_at)}` : "Sin horario", m.venue_name, m.group_label && m.stage_kind === "LIGA" ? `Zona ${m.group_label}` : null]
           .filter(Boolean)
           .join(" · ")}
       </p>
