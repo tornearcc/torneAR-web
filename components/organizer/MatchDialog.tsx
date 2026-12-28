@@ -5,6 +5,8 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Shield } from "@/components/organizer/Shield";
 import { usePanel } from "@/components/organizer/panel-context";
+import { LiveStrip } from "@/components/organizer/LiveStrip";
+import { useLive } from "@/components/organizer/use-live";
 import { ValidatePanel } from "@/components/organizer/ValidatePanel";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -24,6 +26,7 @@ import {
 import {
   annulTournamentMatch,
   correctTournamentResult,
+  deleteTournamentMatch,
   getMatchProposals,
   getMatchSuspendedPlayers,
   getTournamentMatch,
@@ -106,7 +109,7 @@ export function MatchDialog({ matchId, startScore, onClose, onSaved }: Props) {
   );
 }
 
-type Confirm = "correct" | "annul" | "wo" | null;
+type Confirm = "correct" | "annul" | "wo" | "delete" | null;
 
 function ResultEditor({
   loaded,
@@ -127,11 +130,17 @@ function ResultEditor({
   onReload: () => Promise<void>;
   onSaved: () => Promise<void>;
 }) {
-  const { reload } = usePanel();
+  const { detail: panel, canManage, reload } = usePanel();
   const { detail, suspended } = loaded;
   const { match } = detail;
-  const [goalsA, setGoalsA] = useState(match.goals_a ?? startScore?.a ?? 0);
-  const [goalsB, setGoalsB] = useState(match.goals_b ?? startScore?.b ?? 0);
+  const isLive = match.status === "EN_VIVO";
+  const live = useLive(panel.tournament.id, isLive);
+  const liveScore = live.scores[match.id] ?? { a: 0, b: 0 };
+  // null: todavía no se tocó. En un partido en vivo sigue al marcador en vivo.
+  const [ownA, setGoalsA] = useState<number | null>(match.goals_a ?? startScore?.a ?? null);
+  const [ownB, setGoalsB] = useState<number | null>(match.goals_b ?? startScore?.b ?? null);
+  const goalsA = ownA ?? (isLive ? liveScore.a : 0);
+  const goalsB = ownB ?? (isLive ? liveScore.b : 0);
   const [penA, setPenA] = useState(match.penalties_a ?? 0);
   const [penB, setPenB] = useState(match.penalties_b ?? 0);
   const [form, setForm] = useState<ResultForm>(() => resultFormFromEvents(detail.events));
@@ -216,6 +225,20 @@ function ResultEditor({
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
+        {/* Empezar o volver a programado relee el partido: con algo cargado se perdería. */}
+        {!closed && teamA && teamB && (isLive || form.played.length === 0) ? (
+          <LiveStrip
+            matchId={match.id}
+            live={isLive}
+            score={liveScore}
+            names={[teamA.name, teamB.name]}
+            disabled={busy}
+            onScore={(s) => live.set(match.id, s)}
+            onStatus={async () => {
+              await Promise.all([onReload(), reload()]);
+            }}
+          />
+        ) : null}
         <p className="py-4 text-[15px] text-chalk-dim">Goleadores y tarjetas son opcionales. Al cargar uno, el jugador queda marcado como que jugó.</p>
         <div className="grid gap-x-8 gap-y-8 lg:grid-cols-2">
           {[teamA, teamB].map((t) => (t ? <RosterEvents key={t.team_id} team={t} form={form} onChange={setForm} suspended={suspended} /> : null))}
@@ -240,17 +263,23 @@ function ResultEditor({
         ) : confirm ? (
           <>
             <p className="text-[15px]">
-              {confirm === "annul"
+              {confirm === "delete"
+                ? "El partido se borra del fixture. No se puede deshacer."
+                : confirm === "annul"
                 ? "El partido sale de la fecha y deja de contar para la tabla y los goleadores. No se puede deshacer."
                 : "Se recalculan el puntaje de los dos equipos, la tabla y los goleadores."}
             </p>
             <ConfirmButtons
               busy={busy}
-              danger={confirm === "annul"}
-              label={confirm === "annul" ? "Anular partido" : "Corregir"}
+              danger={confirm !== "correct"}
+              label={confirm === "delete" ? "Borrar partido" : confirm === "annul" ? "Anular partido" : "Corregir"}
               onCancel={() => setConfirm(null)}
               onConfirm={() =>
-                void (confirm === "annul" ? run(() => annulTournamentMatch(match.id), "Partido anulado.") : save(null))
+                void (confirm === "delete"
+                  ? run(() => deleteTournamentMatch(match.id), "Partido borrado.")
+                  : confirm === "annul"
+                    ? run(() => annulTournamentMatch(match.id), "Partido anulado.")
+                    : save(null))
               }
             />
           </>
@@ -260,6 +289,8 @@ function ResultEditor({
               <Button variant="ghost" disabled={busy} onClick={() => setConfirm("wo")}>Marcar WO</Button>
               {closed ? (
                 <Button variant="ghost" className="text-card-red" disabled={busy} onClick={() => setConfirm("annul")}>Anular partido</Button>
+              ) : canManage && match.stage_kind === "LIGA" && !isLive ? (
+                <Button variant="ghost" className="text-card-red" disabled={busy} onClick={() => setConfirm("delete")}>Borrar partido</Button>
               ) : null}
             </div>
             <div className="flex gap-2">

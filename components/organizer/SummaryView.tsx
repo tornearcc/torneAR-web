@@ -20,6 +20,8 @@ export function SummaryView() {
   const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
   const items: { title: string; detail: string; href?: string }[] = [];
+  if (canManage && detail.tournament.status === "BORRADOR") items.push({ title: "El torneo está en borrador", detail: "Todavía no lo ve nadie. Revisá lo que falta y publicalo.", href: `${home}/torneo` });
+  if (canManage && division?.stages.some((x) => x.kind === "LIGA") && fixture.length === 0 && entries.filter((e) => e.status === "ACEPTADO").length > 1) items.push({ title: "Falta armar el fixture", detail: "Elegí los días y las canchas: las fechas se arman solas.", href: `${base}/armar` });
   if (toValidate.length) items.push({ title: count(toValidate.length, "resultado para validar", "resultados para validar"), detail: names(toValidate.map(vs)), href: `${base}?partido=${toValidate[0].match_id}` });
   if (toLoad.length) items.push({ title: count(toLoad.length, "resultado para cargar", "resultados para cargar"), detail: names(toLoad.map(vs)), href: base });
   if (s.requests.length) items.push({ title: count(s.requests.length, "pedido para entrar", "pedidos para entrar"), detail: names(s.requests.map((r) => r.team_name)), href: teams });
