@@ -16,5 +16,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login", "/unauthorized"],
+  matcher: ["/dashboard/:path*", "/login", "/unauthorized", "/organizador/:path*"],
 };
