@@ -12,6 +12,7 @@ import {
   getTournament,
   getTournamentFollow,
   type DivisionEntryRow,
+  type DivisionSanctionRow,
   type DivisionStandingRow,
 } from "@/lib/torneos/tournaments-api";
 import type { TournamentDetail, TournamentDivision } from "@/lib/torneos/schemas";
@@ -25,13 +26,14 @@ interface PanelData {
   standings: DivisionStandingRow[];
   /** Partidos con cargas de los capitanes sin validar. */
   pendingIds: string[];
+  sanctions: DivisionSanctionRow[];
   suspendedCount: number;
   followers: number;
   loadedAt: number;
 }
 
 interface PanelValue extends PanelData {
-  /** Organizador o administrador: horarios y canchas. El árbitro solo carga resultados. */
+  /** Organizador o administrador. El árbitro carga resultados y mira la llave y las sanciones. */
   canManage: boolean;
   reload: () => Promise<void>;
   selectDivision: (id: string) => void;
@@ -51,7 +53,7 @@ async function fetchPanel(tournamentId: string, divisionId: string | null): Prom
   const division = t.data.divisions.find((d) => d.id === divisionId) ?? t.data.divisions[0] ?? null;
   const base = { detail: t.data, division, followers: follow.data?.followers ?? 0, loadedAt: Date.now() };
   if (!division) {
-    return { data: { ...base, fixture: [], entries: [], standings: [], pendingIds: [], suspendedCount: 0 }, error: null };
+    return { data: { ...base, fixture: [], entries: [], standings: [], pendingIds: [], sanctions: [], suspendedCount: 0 }, error: null };
   }
   const [f, e, s, v, x] = await Promise.all([
     getDivisionFixture(division.id),
@@ -60,7 +62,7 @@ async function fetchPanel(tournamentId: string, divisionId: string | null): Prom
     getDivisionPendingValidations(division.id),
     getDivisionSanctions(division.id),
   ]);
-  const error = f.error ?? e.error ?? s.error;
+  const error = f.error ?? e.error ?? s.error ?? x.error;
   if (error) return { data: null, error };
   const suspended = (x.data ?? []).filter((r) => r.kind === "SUSPENSION" && (r.remaining ?? 0) > 0);
   return {
@@ -70,6 +72,7 @@ async function fetchPanel(tournamentId: string, divisionId: string | null): Prom
       entries: e.data ?? [],
       standings: s.data ?? [],
       pendingIds: (v.data ?? []).map((r) => r.match_id),
+      sanctions: x.data ?? [],
       suspendedCount: new Set(suspended.map((r) => r.player_id)).size,
     },
     error: null,

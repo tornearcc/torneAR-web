@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeftRight, CalendarDays, LayoutList, ListOrdered, LogOut } from "lucide-react";
+import { ArrowLeftRight, Ban, CalendarDays, LayoutList, ListOrdered, LogOut, Trophy, Users } from "lucide-react";
 import { Shield } from "@/components/organizer/Shield";
 import { usePanel } from "@/components/organizer/panel-context";
 import { signOutOrganizer } from "@/lib/organizer-auth-actions";
@@ -13,13 +13,18 @@ const SECTIONS = [
   { path: "", label: "Resumen", icon: LayoutList },
   { path: "/fechas", label: "Fechas", icon: CalendarDays },
   { path: "/tabla", label: "Tabla", icon: ListOrdered },
+  { path: "/equipos", label: "Equipos", icon: Users, manageOnly: true },
+  { path: "/llave", label: "Llave", icon: Trophy, bracketOnly: true },
+  { path: "/sanciones", label: "Sanciones", icon: Ban },
 ];
 
 export function PanelShell({ children }: { children: React.ReactNode }) {
-  const { detail, division, selectDivision } = usePanel();
+  const { detail, division, canManage, selectDivision } = usePanel();
   const pathname = usePathname();
   const t = detail.tournament;
   const base = `/organizador/${t.id}`;
+  const hasBracket = division?.stages.some((s) => s.kind === "LLAVE") ?? false;
+  const sections = SECTIONS.filter((s) => (!s.manageOnly || canManage) && (!s.bracketOnly || hasBracket));
 
   return (
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[15rem_minmax(0,1fr)]">
@@ -36,8 +41,8 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
           </Link>
         </div>
         <nav aria-label="Secciones del torneo" className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col">
-          {SECTIONS.map(({ path, label, icon: Icon }) => {
-            const active = pathname === base + path;
+          {sections.map(({ path, label, icon: Icon }) => {
+            const active = path === "" ? pathname === base : pathname.startsWith(base + path);
             return (
               <Link
                 key={path}
@@ -56,7 +61,7 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="hidden px-3 pb-4 lg:mt-auto lg:block">
           <p className="px-3 pb-4 text-sm leading-snug text-chalk-faint">
-            Equipos, planteles, sanciones y llave: por ahora, desde la app.
+            Crear torneos, reglas, fixture y equipo de trabajo: por ahora, desde la app.
           </p>
           <Link href="/organizador" className="flex h-10 items-center gap-3 rounded-md px-3 text-sm text-chalk-dim hover:bg-slate">
             <ArrowLeftRight className="size-4" aria-hidden /> Mis torneos

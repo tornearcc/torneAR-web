@@ -1,4 +1,4 @@
-import type { TournamentMatchDetail } from "@/lib/torneos/schemas";
+import type { RosterPlayer, TournamentMatchDetail } from "@/lib/torneos/schemas";
 
 /** Cálculos propios de la web (los compartidos con la app están en tournament-helpers). */
 
@@ -35,4 +35,14 @@ export function fromLocalInputs(date: string, time: string): string | null | und
   if (!date || !time) return undefined;
   const d = new Date(`${date}T${time}`);
   return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
+}
+
+export function sortPlayers(players: RosterPlayer[]): RosterPlayer[] {
+  return [...players].sort((a, b) => (a.shirt_number ?? 1000) - (b.shirt_number ?? 1000) || a.display_name.localeCompare(b.display_name, "es"));
+}
+
+/** Conserva los cruces armados a mano si la propuesta nueva trae a los mismos equipos. */
+export function keepBracketOrder<T extends { team_id: string } | null>(previous: T[], next: T[]): T[] {
+  const ids = (list: T[]) => list.map((s) => s?.team_id ?? "").sort().join("|");
+  return previous.length === next.length && ids(previous) === ids(next) ? previous : next;
 }
