@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { FIELD } from "@/components/organizer/field";
 import { usePanel } from "@/components/organizer/panel-context";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -10,7 +11,6 @@ import { fromLocalInputs, toLocalInputs } from "@/lib/torneos/panel-logic";
 import { isMatchClosed, type FixtureRound } from "@/lib/torneos/tournament-helpers";
 import { getTournamentMatch, updateTournamentMatch } from "@/lib/torneos/tournaments-api";
 
-const FIELD = "h-10 w-full rounded-md border border-chalk-line bg-pitch-deep px-2 text-[15px] text-chalk outline-none focus:border-go";
 /** La cancha del partido no está entre las del torneo: se deja como está. */
 const KEEP = "misma";
 

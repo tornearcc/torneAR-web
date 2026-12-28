@@ -9,8 +9,10 @@ import { cn } from "@/lib/utils";
 const names = (list: string[]) => (list.length > 4 ? `${list.slice(0, 4).join(", ")} y ${list.length - 4} más` : list.join(", "));
 
 export function SummaryView() {
-  const { detail, division, fixture, entries, pendingIds, suspendedCount, followers, loadedAt } = usePanel();
-  const base = `/organizador/${detail.tournament.id}/fechas`;
+  const { detail, canManage, division, fixture, entries, pendingIds, suspendedCount, followers, loadedAt } = usePanel();
+  const home = `/organizador/${detail.tournament.id}`;
+  const base = `${home}/fechas`;
+  const teams = canManage ? `${home}/equipos` : undefined;
   const s = organizerSummary(fixture, entries, division?.min_roster ?? null, new Date(loadedAt));
   const toValidate = fixture.filter((m) => pendingIds.includes(m.match_id));
   const toLoad = s.toLoad.filter((m) => !pendingIds.includes(m.match_id));
@@ -20,9 +22,9 @@ export function SummaryView() {
   const items: { title: string; detail: string; href?: string }[] = [];
   if (toValidate.length) items.push({ title: count(toValidate.length, "resultado para validar", "resultados para validar"), detail: names(toValidate.map(vs)), href: `${base}?partido=${toValidate[0].match_id}` });
   if (toLoad.length) items.push({ title: count(toLoad.length, "resultado para cargar", "resultados para cargar"), detail: names(toLoad.map(vs)), href: base });
-  if (s.requests.length) items.push({ title: count(s.requests.length, "pedido para entrar", "pedidos para entrar"), detail: `${names(s.requests.map((r) => r.team_name))}. Se responden desde la app.` });
-  if (s.shortRosters.length) items.push({ title: count(s.shortRosters.length, "equipo incompleto", "equipos incompletos"), detail: `No llegan a ${division?.min_roster} jugadores: ${names(s.shortRosters.map((r) => r.team_name))}.` });
-  if (suspendedCount) items.push({ title: count(suspendedCount, "jugador suspendido", "jugadores suspendidos"), detail: "Figuran marcados al cargar el resultado y en la planilla." });
+  if (s.requests.length) items.push({ title: count(s.requests.length, "pedido para entrar", "pedidos para entrar"), detail: names(s.requests.map((r) => r.team_name)), href: teams });
+  if (s.shortRosters.length) items.push({ title: count(s.shortRosters.length, "equipo incompleto", "equipos incompletos"), detail: `No llegan a ${division?.min_roster} jugadores: ${names(s.shortRosters.map((r) => r.team_name))}.`, href: teams });
+  if (suspendedCount) items.push({ title: count(suspendedCount, "jugador suspendido", "jugadores suspendidos"), detail: "Figuran marcados al cargar el resultado y en la planilla.", href: `${home}/sanciones` });
 
   return (
     <div className="max-w-3xl">
