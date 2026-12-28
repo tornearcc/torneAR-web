@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, LogOut } from "lucide-react";
+import { ChevronRight, LogOut, Plus } from "lucide-react";
 import { Shield } from "@/components/organizer/Shield";
 import { Button } from "@/components/ui/button";
 import { signOutOrganizer } from "@/lib/organizer-auth-actions";
@@ -45,6 +45,10 @@ export function TournamentsHome({ email }: { email: string | null }) {
         </form>
       </div>
 
+      {data?.organizer ? (
+        <Button asChild size="lg" className="mt-6"><Link href="/organizador/nuevo"><Plus aria-hidden /> Crear torneo</Link></Button>
+      ) : null}
+
       <div className="mt-8" aria-busy={data === null}>
         {data === null ? (
           <p className="text-chalk-dim">Cargando tus torneos…</p>
@@ -68,7 +72,7 @@ export function TournamentsHome({ email }: { email: string | null }) {
             </p>
             <p className="mt-2 text-chalk-dim">
               {data.organizer
-                ? "Creá el primero desde la app: Torneos › Mis torneos. Después lo manejás desde acá."
+                ? "Creá el primero: queda en borrador hasta que lo publiques."
                 : "Si organizás uno, fijate de haber entrado con la misma cuenta que usás en la app. Si todavía no organizás en TorneAR, escribinos a @tornear.app en Instagram."}
             </p>
           </div>

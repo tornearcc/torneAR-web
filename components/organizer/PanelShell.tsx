@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeftRight, Ban, CalendarDays, LayoutList, ListOrdered, LogOut, Trophy, Users } from "lucide-react";
+import { ArrowLeftRight, Ban, ChartNoAxesColumn, CalendarDays, LayoutList, ListOrdered, LogOut, Settings, Trophy, Users } from "lucide-react";
 import { Shield } from "@/components/organizer/Shield";
 import { usePanel } from "@/components/organizer/panel-context";
 import { signOutOrganizer } from "@/lib/organizer-auth-actions";
@@ -16,6 +16,8 @@ const SECTIONS = [
   { path: "/equipos", label: "Equipos", icon: Users, manageOnly: true },
   { path: "/llave", label: "Llave", icon: Trophy, bracketOnly: true },
   { path: "/sanciones", label: "Sanciones", icon: Ban },
+  { path: "/estadisticas", label: "Estadísticas", icon: ChartNoAxesColumn },
+  { path: "/torneo", label: "Torneo", icon: Settings, manageOnly: true },
 ];
 
 export function PanelShell({ children }: { children: React.ReactNode }) {
@@ -60,9 +62,6 @@ export function PanelShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
         <div className="hidden px-3 pb-4 lg:mt-auto lg:block">
-          <p className="px-3 pb-4 text-sm leading-snug text-chalk-faint">
-            Crear torneos, reglas, fixture y equipo de trabajo: por ahora, desde la app.
-          </p>
           <Link href="/organizador" className="flex h-10 items-center gap-3 rounded-md px-3 text-sm text-chalk-dim hover:bg-slate">
             <ArrowLeftRight className="size-4" aria-hidden /> Mis torneos
           </Link>
