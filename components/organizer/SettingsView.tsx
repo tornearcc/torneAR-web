@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Copy, Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
+import { ColorSection } from "@/components/organizer/ColorSection";
 import { DivisionFields } from "@/components/organizer/CreateTournament";
 import { FIELD } from "@/components/organizer/field";
 import { Field, TEXTAREA } from "@/components/organizer/form";
@@ -32,6 +33,7 @@ export function SettingsView() {
       {division ? <RulesSection key={division.id} division={division} editable={isOwner && status !== "FINALIZADO" && status !== "CANCELADO"} /> : null}
       {isOwner && (status === "BORRADOR" || status === "INSCRIPCION") ? <NewDivision /> : null}
       <InfoSection isOwner={isOwner} />
+      {isOwner ? <ColorSection /> : null}
       <StaffSection isOwner={isOwner} />
       {isOwner && status !== "CANCELADO" && status !== "FINALIZADO" ? <CancelSection /> : null}
     </div>

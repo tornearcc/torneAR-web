@@ -14,4 +14,5 @@
 - `lib/torneos/{tournament-helpers,tournaments-api,schemas,match-sheet,auth-error-messages,tournament-link,shield-presets}.ts` y `types/tornear-app.ts` son **copias** de la app: no se editan acá. Se cambian en `../tornear` y se corre `node scripts/sync-torneos.mjs`; `npm test` falla si quedaron viejas.
 - Usa un cliente de Supabase del navegador (`lib/torneos/client.ts`) con la clave pública. Los permisos los deciden las funciones de la base, no la web.
 - El fixture se arma en `fechas/armar`. Un equipo recién sumado se ve en la zona A pero en la base no tiene zona: la pantalla se la guarda antes de llamar a `generate_league_fixture`.
+- El color del torneo (`accent_color`) tiñe el panel y las placas: `lib/torneos/theme.ts` arma la paleta con la misma luminancia que la de `globals.css`. Si se cambia un color de cancha en el CSS, cambiarlo también ahí (lo controla `npm test`).
 - Para probar contra la base local, pasar `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` en la terminal al correr `next dev`.
