@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CalendarClock, ChevronLeft, ChevronRight, ImageDown, Loader2, Printer } from "lucide-react";
+import Link from "next/link";
+import { CalendarClock, ChevronLeft, ChevronRight, ImageDown, Loader2, Plus, Printer, Wand2 } from "lucide-react";
 import { toast } from "sonner";
+import { AddMatchDialog } from "@/components/organizer/AddMatchDialog";
 import { MatchDialog } from "@/components/organizer/MatchDialog";
 import { RoundCardDialog } from "@/components/organizer/RoundCardDialog";
 import { ScheduleDialog } from "@/components/organizer/ScheduleDialog";
 import { Shield } from "@/components/organizer/Shield";
 import { StandingsTable, standingsByZone } from "@/components/organizer/StandingsTable";
+import { useLive, type LiveScore } from "@/components/organizer/use-live";
 import { usePanel } from "@/components/organizer/panel-context";
 import { Button } from "@/components/ui/button";
 import { parseDraft, type ScoreDraft } from "@/lib/torneos/panel-logic";
@@ -27,7 +30,7 @@ import { submitTournamentResult } from "@/lib/torneos/tournaments-api";
 type Drafts = Record<string, ScoreDraft>;
 
 export function RoundsView({ openMatchId }: { openMatchId: string | null }) {
-  const { fixture, standings, division, pendingIds, canManage, reload } = usePanel();
+  const { detail, fixture, entries, standings, division, pendingIds, canManage, reload } = usePanel();
   const rounds = useMemo(() => groupFixtureByRound(fixture), [fixture]);
   const [roundId, setRoundId] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Drafts>({});
@@ -36,6 +39,8 @@ export function RoundsView({ openMatchId }: { openMatchId: string | null }) {
   const [scheduling, setScheduling] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [printing, setPrinting] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const live = useLive(detail.tournament.id, fixture.some((m) => m.status === "EN_VIVO"));
 
   const linked = openMatchId ? rounds.findIndex((r) => r.matches.some((m) => m.match_id === openMatchId)) : -1;
   const picked = rounds.findIndex((r) => r.roundId === roundId);
@@ -52,11 +57,41 @@ export function RoundsView({ openMatchId }: { openMatchId: string | null }) {
     return () => window.removeEventListener("beforeunload", warn);
   }, [hasDrafts]);
 
+  const base = `/organizador/${detail.tournament.id}`;
+  const league = division?.stages.some((s) => s.kind === "LIGA") ?? false;
+  const inPlay = detail.tournament.status !== "CANCELADO" && detail.tournament.status !== "FINALIZADO";
+  const canAdd = canManage && league && inPlay && entries.filter((e) => e.status === "ACEPTADO").length >= 2;
+  const canBuild = canManage && league && inPlay && !fixture.some((m) => m.stage_kind === "LIGA" && m.status !== "PENDIENTE" && m.status !== "CONFIRMADO");
+  const addDialog = adding ? (
+    <AddMatchDialog
+      rounds={rounds.filter((r) => r.matches[0].stage_kind === "LIGA")}
+      current={round?.matches[0].stage_kind === "LIGA" ? round.roundId : null}
+      onClose={() => setAdding(false)}
+      onAdded={async (id) => {
+        await reload();
+        setRoundId(id);
+      }}
+    />
+  ) : null;
+
   if (!round) {
     return (
       <div className="max-w-prose">
         <h1 className="text-[28px] font-semibold tracking-tight">Fechas</h1>
-        <p className="mt-4 text-chalk-dim">Todavía no hay partidos. Armá el fixture desde la app y después lo manejás desde acá.</p>
+        <p className="mt-4 text-chalk-dim">
+          {!division
+            ? "Primero sumá una división desde Torneo."
+            : !league
+              ? "Los partidos aparecen cuando armes la llave."
+              : canManage
+                ? "Todavía no hay partidos. Armá todas las fechas juntas o sumalos de a uno."
+                : "Todavía no hay partidos."}
+        </p>
+        <div className="mt-5 flex flex-wrap gap-2">
+          {canBuild ? <Button asChild size="lg"><Link href={`${base}/fechas/armar`}><Wand2 aria-hidden /> Armar el fixture</Link></Button> : null}
+          {canAdd ? <Button variant="outline" size="lg" onClick={() => setAdding(true)}><Plus aria-hidden /> Sumar un partido</Button> : null}
+        </div>
+        {addDialog}
       </div>
     );
   }
@@ -143,6 +178,8 @@ export function RoundsView({ openMatchId }: { openMatchId: string | null }) {
             </Button>
           ) : null}
           <Button variant="outline" onClick={() => setSharing(true)}><ImageDown aria-hidden /> Placa para Instagram</Button>
+          {canAdd ? <Button variant="outline" onClick={() => setAdding(true)}><Plus aria-hidden /> Sumar partido</Button> : null}
+          {canBuild ? <Button asChild variant="outline"><Link href={`${base}/fechas/armar`}><Wand2 aria-hidden /> Volver a armar</Link></Button> : null}
         </div>
 
         <ul className="mt-6 border-t border-chalk-line">
@@ -152,6 +189,7 @@ export function RoundsView({ openMatchId }: { openMatchId: string | null }) {
               match={m}
               draft={drafts[m.match_id] ?? { a: "", b: "" }}
               toValidate={pendingIds.includes(m.match_id)}
+              live={m.status === "EN_VIVO" ? (live.scores[m.match_id] ?? { a: 0, b: 0 }) : null}
               saving={saving.includes(m.match_id)}
               locked={saving.length > 0}
               onDraft={(d) => setDrafts((all) => ({ ...all, [m.match_id]: d }))}
@@ -186,7 +224,10 @@ export function RoundsView({ openMatchId }: { openMatchId: string | null }) {
           key={open.id}
           matchId={open.id}
           startScore={open.start}
-          onClose={() => setOpen(null)}
+          onClose={() => {
+            setOpen(null);
+            if (fixture.some((m) => m.status === "EN_VIVO")) void live.refresh();
+          }}
           onSaved={async () => {
             clearDraft(open.id);
             setOpen(null);
@@ -196,6 +237,7 @@ export function RoundsView({ openMatchId }: { openMatchId: string | null }) {
       ) : null}
       {scheduling ? <ScheduleDialog round={round} onClose={() => setScheduling(false)} /> : null}
       {sharing ? <RoundCardDialog round={round} onClose={() => setSharing(false)} /> : null}
+      {addDialog}
     </div>
   );
 }
@@ -207,6 +249,7 @@ function MatchRow({
   match: m,
   draft,
   toValidate,
+  live,
   saving,
   locked,
   onDraft,
@@ -217,6 +260,7 @@ function MatchRow({
   match: DivisionFixtureRow;
   draft: ScoreDraft;
   toValidate: boolean;
+  live: LiveScore | null;
   saving: boolean;
   locked: boolean;
   onDraft: (d: ScoreDraft) => void;
@@ -246,6 +290,7 @@ function MatchRow({
   return (
     <li className="border-b border-chalk-line py-3.5">
       <p className="mb-2 text-sm tabular-nums text-chalk-dim">
+        {live ? <span className="mr-2 font-semibold text-card-red">En vivo {live.a}–{live.b}</span> : null}
         {[m.scheduled_at ? `${formatMatchDay(m.scheduled_at)}, ${formatMatchTime(m.scheduled_at)}` : "Sin horario", m.venue_name, m.group_label && m.stage_kind === "LIGA" ? `Zona ${m.group_label}` : null]
           .filter(Boolean)
           .join(" · ")}
@@ -284,7 +329,7 @@ function MatchRow({
                 <Button onClick={onOpen}>Validar</Button>
               ) : (
                 <>
-                  <Button variant="ghost" onClick={onOpen} disabled={locked}>Goles y tarjetas</Button>
+                  <Button variant="ghost" onClick={onOpen} disabled={locked}>{live ? "Marcador en vivo" : "Goles y tarjetas"}</Button>
                   <Button variant={ready ? "default" : "outline"} onClick={onSave} disabled={!ready || locked}>
                     {saving ? <Loader2 className="animate-spin" aria-hidden /> : null}
                     Guardar
