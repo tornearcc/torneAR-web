@@ -1,6 +1,7 @@
 import type { DivisionStandingRow } from "@/lib/torneos/tournaments-api";
 import { formatMatchDay, formatMatchTime, formatScore, type FixtureRound } from "@/lib/torneos/tournament-helpers";
 import { shieldSrc } from "@/lib/torneos/shield";
+import { themeFor } from "@/lib/torneos/theme";
 
 /**
  * Placas para Instagram, dibujadas en un <canvas> del navegador. Mismo contenido
@@ -56,13 +57,15 @@ export function standingsCard(rows: DivisionStandingRow[], zone: string | null, 
   return { kind: "tabla", title: zone ? `Zona ${zone}` : "Tabla", subtitle: "Tabla de posiciones", qualify, rows };
 }
 
-const BG = "#0b1c13";
-const LINE = "#2e4d3c";
-const TEXT = "#eef2ea";
-const DIM = "#b4c4b6";
-const FAINT = "#849a89";
-const SLATE = "#1a3326";
-const ACCENT = "#53e076";
+const GREEN = {
+  "--pitch-deep": "#0b1c13",
+  "--chalk-line": "#2e4d3c",
+  "--chalk": "#eef2ea",
+  "--chalk-dim": "#b4c4b6",
+  "--chalk-faint": "#849a89",
+  "--slate": "#1a3326",
+  "--go": "#53e076",
+};
 
 function loadImage(src: string | null): Promise<HTMLImageElement | null> {
   if (!src) return Promise.resolve(null);
@@ -81,9 +84,18 @@ function fontFamily(variable: string, fallback: string): string {
 
 export async function drawCard(
   canvas: HTMLCanvasElement,
-  input: { tournament: string; tournamentShield: string | null; format: CardFormat; content: CardContent },
+  input: { tournament: string; tournamentShield: string | null; accent: string | null; format: CardFormat; content: CardContent },
 ): Promise<void> {
   const { content, format } = input;
+  const {
+    "--pitch-deep": BG,
+    "--chalk-line": LINE,
+    "--chalk": TEXT,
+    "--chalk-dim": DIM,
+    "--chalk-faint": FAINT,
+    "--slate": SLATE,
+    "--go": ACCENT,
+  } = themeFor(input.accent) ?? GREEN;
   const { w, h } = CARD_SIZE[format];
   canvas.width = w;
   canvas.height = h;

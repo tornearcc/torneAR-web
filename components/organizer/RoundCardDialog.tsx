@@ -17,7 +17,7 @@ const slug = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").t
 /** Placa de la fecha o de la tabla, lista para subir a Instagram. */
 export function RoundCardDialog({ round, onClose }: { round: FixtureRound | null; onClose: () => void }) {
   const { detail, division, standings } = usePanel();
-  const { name, shield_url: shieldUrl } = detail.tournament;
+  const { name, shield_url: shieldUrl, accent_color: accent } = detail.tournament;
   const canvas = useRef<HTMLCanvasElement>(null);
   const [format, setFormat] = useState<CardFormat>("post");
   const [picked, setPicked] = useState(0);
@@ -39,7 +39,7 @@ export function RoundCardDialog({ round, onClose }: { round: FixtureRound | null
     // Se dibuja aparte y se copia al final: cambiar rápido de opción no mezcla dos placas.
     let alive = true;
     const draft = document.createElement("canvas");
-    drawCard(draft, { tournament: name, tournamentShield: shieldUrl, format, content: option.content })
+    drawCard(draft, { tournament: name, tournamentShield: shieldUrl, accent, format, content: option.content })
       .then(() => {
         const target = canvas.current;
         if (!alive || !target) return;
@@ -55,7 +55,7 @@ export function RoundCardDialog({ round, onClose }: { round: FixtureRound | null
     return () => {
       alive = false;
     };
-  }, [name, shieldUrl, format, picked, option]);
+  }, [name, shieldUrl, accent, format, picked, option]);
 
   const blob = () =>
     new Promise<Blob>((resolve, reject) => canvas.current?.toBlob((b) => (b ? resolve(b) : reject(new Error("vacía"))), "image/png"));

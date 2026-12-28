@@ -29,7 +29,7 @@ export function StandingsView() {
         </section>
       ))}
       {qualify !== null && zones.length > 0 ? (
-        <p className="mt-4 text-sm text-chalk-dim">En verde, los {qualify} que clasifican{zones.length > 1 ? " por zona" : ""}.</p>
+        <p className="mt-4 text-sm text-chalk-dim">Con el puesto resaltado, los {qualify} que clasifican{zones.length > 1 ? " por zona" : ""}.</p>
       ) : null}
       {sharing ? <RoundCardDialog round={null} onClose={() => setSharing(false)} /> : null}
     </div>

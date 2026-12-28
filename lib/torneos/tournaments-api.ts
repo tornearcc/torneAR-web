@@ -105,6 +105,7 @@ export interface TournamentPatch {
   contact?: string | null;
   instagram?: string | null;
   venue_ids?: string[];
+  accent_color?: string | null;
   sponsors?: { name: string; url?: string | null }[];
 }
 

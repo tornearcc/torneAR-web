@@ -15,6 +15,7 @@ import {
   type DivisionSanctionRow,
   type DivisionStandingRow,
 } from "@/lib/torneos/tournaments-api";
+import { themeFor } from "@/lib/torneos/theme";
 import type { TournamentDetail, TournamentDivision } from "@/lib/torneos/schemas";
 import type { DivisionFixtureRow } from "@/lib/torneos/tournament-helpers";
 
@@ -37,6 +38,8 @@ interface PanelValue extends PanelData {
   canManage: boolean;
   reload: () => Promise<void>;
   selectDivision: (id: string) => void;
+  /** Muestra un color sin guardarlo; null vuelve al guardado. */
+  previewAccent: (color: string | null) => void;
 }
 
 type Loaded = { data: PanelData; error: null } | { data: null; error: string };
@@ -83,6 +86,7 @@ export function PanelProvider({ tournamentId, children }: { tournamentId: string
   const [data, setData] = useState<PanelData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [divisionId, setDivisionId] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
   const loadedAt = useRef(0);
   const request = useRef(0);
 
@@ -126,8 +130,11 @@ export function PanelProvider({ tournamentId, children }: { tournamentId: string
       </main>
     );
   }
+  const theme = themeFor(preview ?? data.detail.tournament.accent_color);
   return (
-    <PanelContext.Provider value={{ ...data, canManage: data.detail.my_role !== "ARBITRO", reload: load, selectDivision: setDivisionId }}>
+    <PanelContext.Provider value={{ ...data, canManage: data.detail.my_role !== "ARBITRO", reload: load, selectDivision: setDivisionId, previewAccent: setPreview }}>
+      {/* En :root y no en un contenedor: los diálogos y avisos se montan afuera del panel. Los valores salen de themeFor, siempre #rrggbb. */}
+      {theme ? <style>{`:root:has([data-admin-shell]){${Object.entries(theme).map(([k, v]) => `${k}:${v}`).join(";")}}`}</style> : null}
       {children}
     </PanelContext.Provider>
   );
