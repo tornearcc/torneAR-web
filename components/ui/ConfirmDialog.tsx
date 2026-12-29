@@ -23,6 +23,7 @@ interface ConfirmDialogProps {
   message: React.ReactNode;
   impact?: React.ReactNode;
   confirmLabel: string;
+  cancelLabel?: string;
   tone?: ConfirmTone;
   loading?: boolean;
   showNotesInput?: boolean;
@@ -78,6 +79,7 @@ function ConfirmDialogBody({
   message,
   impact,
   confirmLabel,
+  cancelLabel = "Cancelar",
   tone = "primary",
   loading = false,
   showNotesInput = false,
@@ -157,7 +159,7 @@ function ConfirmDialogBody({
 
       <DialogFooter>
         <Button variant="ghost" onClick={onCancel} disabled={loading}>
-          Cancelar
+          {cancelLabel}
         </Button>
         <Button
           onClick={() => onConfirm(notes, typed)}

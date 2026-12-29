@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { FIELD } from "@/components/organizer/field";
 import { ShieldPicker } from "@/components/organizer/ShieldPicker";
+import { useDiscardGuard } from "@/components/organizer/use-discard-guard";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { TournamentEntryDetail } from "@/lib/torneos/schemas";
@@ -16,6 +17,8 @@ export function TeamIdentityDialog({ entry, onClose, onSaved }: { entry: Tournam
   const [name, setName] = useState(entry.team.name);
   const [shield, setShield] = useState(entry.team.shield_url);
   const [busy, setBusy] = useState(false);
+
+  const { requestClose, discardDialog } = useDiscardGuard(name !== entry.team.name || shield !== entry.team.shield_url, onClose);
 
   const save = async () => {
     setBusy(true);
@@ -31,7 +34,7 @@ export function TeamIdentityDialog({ entry, onClose, onSaved }: { entry: Tournam
   };
 
   return (
-    <Dialog open onOpenChange={(o) => !o && !busy && onClose()}>
+    <Dialog open onOpenChange={(o) => !o && !busy && requestClose()}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-xl">Nombre y escudo</DialogTitle>
@@ -43,11 +46,12 @@ export function TeamIdentityDialog({ entry, onClose, onSaved }: { entry: Tournam
         </label>
         <ShieldPicker value={shield} name={name} disabled={busy} onChange={setShield} onBusy={setBusy} />
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose} disabled={busy}>Cancelar</Button>
+          <Button variant="ghost" onClick={requestClose} disabled={busy}>Cancelar</Button>
           <Button onClick={() => void save()} disabled={busy || name.trim().length < 2}>
             {busy ? <Loader2 className="animate-spin" aria-hidden /> : null} Guardar
           </Button>
         </DialogFooter>
+        {discardDialog}
       </DialogContent>
     </Dialog>
   );
