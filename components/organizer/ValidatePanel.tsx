@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { usePanel } from "@/components/organizer/panel-context";
 import { Button } from "@/components/ui/button";
+import { trackOrganizer } from "@/lib/organizer-usage";
 import type { MatchProposal, TournamentMatchDetail } from "@/lib/torneos/schemas";
 import { acceptTournamentProposal, rejectTournamentProposals } from "@/lib/torneos/tournaments-api";
 
@@ -17,6 +19,7 @@ export function ValidatePanel({ detail, proposals, onBusy, onOwnResult, onSaved 
   onSaved: () => Promise<void>;
 }) {
   const [busy, setBusy] = useState(false);
+  const { detail: panel } = usePanel();
   const [rejecting, setRejecting] = useState(false);
   const nameA = detail.teams.find((t) => t.side === "A")?.name ?? "Local";
   const nameB = detail.teams.find((t) => t.side === "B")?.name ?? "Visitante";
@@ -62,7 +65,7 @@ export function ValidatePanel({ detail, proposals, onBusy, onOwnResult, onSaved 
                 );
               })}
             </dl>
-            <Button className="mt-4" disabled={busy} onClick={() => void run(() => acceptTournamentProposal(detail.match.id, p.team_id), "Resultado oficial. La tabla ya está al día.")}>
+            <Button className="mt-4" disabled={busy} onClick={() => void run(() => acceptTournamentProposal(detail.match.id, p.team_id).then((r) => { if (r.error === null) trackOrganizer("resultado", panel.tournament.id); return r; }), "Resultado oficial. La tabla ya está al día.")}>
               Aceptar este resultado
             </Button>
           </section>

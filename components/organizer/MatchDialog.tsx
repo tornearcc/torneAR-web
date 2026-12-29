@@ -12,6 +12,7 @@ import { ValidatePanel } from "@/components/organizer/ValidatePanel";
 import { useDiscardGuard } from "@/components/organizer/use-discard-guard";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { trackOrganizer } from "@/lib/organizer-usage";
 import { resultSignature } from "@/lib/torneos/panel-logic";
 import type { MatchProposal, TournamentMatchDetail, TournamentMatchTeam } from "@/lib/torneos/schemas";
 import {
@@ -199,7 +200,7 @@ function ResultEditor({
     return true;
   };
 
-  const run = async (action: () => Promise<{ error: string | null }>, success: string) => {
+  const run = async (action: () => Promise<{ error: string | null }>, success: string, isResult = false) => {
     onBusy(true);
     try {
       if (await changedMeanwhile()) return;
@@ -209,6 +210,7 @@ function ResultEditor({
         return;
       }
       toast.success(success);
+      if (isResult) trackOrganizer("resultado", panel.tournament.id);
       await warnStaleBracket();
       await onSaved();
     } finally {
@@ -227,7 +229,7 @@ function ResultEditor({
       penaltiesA: !wo && withPenalties ? penA : null,
       penaltiesB: !wo && withPenalties ? penB : null,
     };
-    return run(() => (closed ? correctTournamentResult(input) : submitTournamentResult(input)), "Resultado oficial. La tabla ya está al día.");
+    return run(() => (closed ? correctTournamentResult(input) : submitTournamentResult(input)), "Resultado oficial. La tabla ya está al día.", true);
   };
 
   return (

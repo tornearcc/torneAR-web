@@ -15,6 +15,7 @@ import {
   type DivisionSanctionRow,
   type DivisionStandingRow,
 } from "@/lib/torneos/tournaments-api";
+import { trackOrganizer } from "@/lib/organizer-usage";
 import { themeFor } from "@/lib/torneos/theme";
 import type { TournamentDetail, TournamentDivision } from "@/lib/torneos/schemas";
 import type { DivisionFixtureRow } from "@/lib/torneos/tournament-helpers";
@@ -101,6 +102,7 @@ export function PanelProvider({ tournamentId, children }: { tournamentId: string
       return;
     }
     loadedAt.current = r.data.loadedAt;
+    trackOrganizer("ingreso", tournamentId);
     setError(null);
     setData(r.data);
   }, [tournamentId, divisionId]);

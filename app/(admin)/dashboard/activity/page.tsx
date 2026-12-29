@@ -66,9 +66,9 @@ export default async function ActivityPage({
         hero={
           <StatCard
             size="hero"
-            label="Partidos jugados"
+            label="Partidos comunes jugados"
             value={sumBy(activityResult.data, (d) => d.matches_finished)}
-            hint={`finalizados en ${range.days} días`}
+            hint={`en ${range.days} días, y ${sumBy(activityResult.data, (d) => d.tournament_finished).toLocaleString("es-AR")} de torneo aparte`}
           />
         }
       >

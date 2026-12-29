@@ -193,7 +193,7 @@ export function OverviewBoard({
             <ScoreFigure
               size="md"
               value={kpis.matches_created_7d}
-              label="Partidos creados en 7 días"
+              label="Partidos comunes acordados en 7 días"
               detail={weekComparison(kpis.matches_created_7d, kpis.matches_created_prev_7d)}
             />
             {/*
@@ -211,7 +211,7 @@ export function OverviewBoard({
               detail={
                 kpis.checkin_rate_30d === null
                   ? "sin partidos en 30 días"
-                  : "convocados presentes, 30 días"
+                  : "convocados presentes en partidos comunes, 30 días"
               }
             />
           </div>
