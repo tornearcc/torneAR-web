@@ -34,7 +34,7 @@ export const TEMPLATE_OPTIONS = [
   { value: "LIGA", label: "Liga", hint: "Todos contra todos." },
   { value: "LIGA_PLAYOFFS", label: "Liga con playoffs", hint: "Los primeros pasan a una llave." },
   { value: "ZONAS_LLAVE", label: "Zonas con llave", hint: "Grupos y después eliminación." },
-  { value: "ORO_PLATA", label: "Copa de Oro y Plata", hint: "Zonas y llave: los que pierden siguen en la Plata." },
+  { value: "ORO_PLATA", label: "Copa de Oro y Plata", hint: "Zonas y dos llaves, con un campeón en cada una." },
   { value: "ELIMINACION", label: "Eliminación directa", hint: "Llave desde el primer partido." },
 ] as const;
 

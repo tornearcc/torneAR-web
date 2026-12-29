@@ -5719,6 +5719,7 @@ export type Database = {
       bracket_layout_size: { Args: { p_n: number }; Returns: number }
       bracket_make_match: { Args: { p_slot_id: string }; Returns: string }
       bracket_match_winner: { Args: { p_match_id: string }; Returns: string }
+      bracket_plata_per_group: { Args: { p_stage_id: string }; Returns: number }
       bracket_round_name: { Args: { p_matches: number }; Returns: string }
       bracket_seed_first_round: {
         Args: { p_bracket: string; p_stage_id: string; p_teams: string[] }
@@ -6743,7 +6744,7 @@ export type Database = {
         }[]
       }
       get_suggested_rivals: {
-        Args: { p_limit?: number; p_team_id: string }
+        Args: { p_limit?: number; p_only_active?: boolean; p_team_id: string }
         Returns: {
           distance_km: number
           elo_rating: number
@@ -6761,6 +6762,7 @@ export type Database = {
           zone: string
         }[]
       }
+      get_team_activity: { Args: { p_team_id: string }; Returns: string }
       get_team_badges: {
         Args: { p_team_id: string }
         Returns: {
@@ -7179,6 +7181,7 @@ export type Database = {
           p_zone?: string
         }
         Returns: {
+          activity: string
           category: Database["public"]["Enums"]["team_category"]
           elo_rating: number
           fair_play_score: number
@@ -7363,7 +7366,15 @@ export type Database = {
         Args: { p_division_id: string; p_player_id: string }
         Returns: undefined
       }
+      team_activity_band: { Args: { p_last: string }; Returns: string }
       team_captain_ids: { Args: { p_team_id: string }; Returns: string[] }
+      team_leaders_last_active: {
+        Args: never
+        Returns: {
+          last_active: string
+          team_id: string
+        }[]
+      }
       teams_looking_for_players: {
         Args: { p_limit?: number; p_zone: string }
         Returns: {

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Shield } from "@/components/organizer/Shield";
 import { usePanel } from "@/components/organizer/panel-context";
 import { Button } from "@/components/ui/button";
-import { completeTieOrder, tableTies, tieKey, tiesThatMatter, tieTitle, type TableTie } from "@/lib/torneos/tournament-helpers";
+import { completeTieOrder, lastQualifyingPosition, tableTies, tieKey, tiesThatMatter, tieTitle, type TableTie } from "@/lib/torneos/tournament-helpers";
 import { setDivisionTiebreak } from "@/lib/torneos/tournaments-api";
 import { cn } from "@/lib/utils";
 
@@ -15,7 +15,7 @@ export function TieBreaks() {
   const { standings, division, canManage } = usePanel();
   if (!division) return null;
   const league = division.stages.find((s) => s.kind === "LIGA");
-  const ties = tiesThatMatter(tableTies(standings), league?.qualify_per_group ?? null);
+  const ties = tiesThatMatter(tableTies(standings), lastQualifyingPosition(league));
   if (!canManage || ties.length === 0) return null;
   return (
     <div className="mt-6 space-y-4">

@@ -1,5 +1,5 @@
 import { Shield } from "@/components/organizer/Shield";
-import { tableTies } from "@/lib/torneos/tournament-helpers";
+import { bracketLabel, CUP_COLOR, cupForPosition, positionRange, tableTies } from "@/lib/torneos/tournament-helpers";
 import type { DivisionStandingRow } from "@/lib/torneos/tournaments-api";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +26,7 @@ export function standingsByZone(rows: DivisionStandingRow[]): { zone: string | n
     .map(([zone, list]) => ({ zone, rows: list.sort((a, b) => a.position - b.position) }));
 }
 
-export function StandingsTable({ rows, qualify, compact = false }: { rows: DivisionStandingRow[]; qualify: number | null; compact?: boolean }) {
+export function StandingsTable({ rows, qualify, plata, compact = false }: { rows: DivisionStandingRow[]; qualify: number | null; plata: number | null; compact?: boolean }) {
   const cols = compact ? COMPACT : FULL;
   const open = tableTies(rows).filter((t) => !t.resolved);
   const tied = new Set(open.flatMap((t) => t.teams.map((x) => x.team_id)));
@@ -44,9 +44,11 @@ export function StandingsTable({ rows, qualify, compact = false }: { rows: Divis
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => (
+          {rows.map((r) => {
+            const cup = cupForPosition(r.position, qualify, plata);
+            return (
             <tr key={r.team_id} className="border-t border-chalk-line">
-              <td className={cn("py-2 text-center", tied.has(r.team_id) ? "font-semibold text-card-yellow" : qualify !== null && r.position <= qualify ? "font-semibold text-go" : "text-chalk-faint")}>{r.position}</td>
+              <td style={cup ? { boxShadow: `inset 4px 0 0 ${CUP_COLOR[cup]}` } : undefined} className={cn("py-2 text-center", tied.has(r.team_id) ? "font-semibold text-card-yellow" : cup ? "font-semibold" : qualify !== null && r.position <= qualify ? "font-semibold text-go" : "text-chalk-faint")}>{r.position}{cup ? <span className="sr-only"> {bracketLabel(cup)}</span> : null}</td>
               <td className="py-2 pr-2">
                 <span className="flex items-center gap-2">
                   <Shield url={r.shield_url} name={r.team_name} size={compact ? 22 : 28} />
@@ -58,9 +60,20 @@ export function StandingsTable({ rows, qualify, compact = false }: { rows: Divis
               ))}
               <td className="py-2 text-center font-semibold">{r.points}</td>
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
+      {qualify && plata ? (
+        <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-chalk-dim">
+          {([["ORO", 1, qualify], ["PLATA", qualify + 1, plata]] as const).map(([cup, from, count]) => (
+            <li key={cup} className="flex items-center gap-2">
+              <span aria-hidden className="size-2.5 rounded-[2px]" style={{ background: CUP_COLOR[cup] }} />
+              {bracketLabel(cup)}: {positionRange(from, count).toLowerCase()}
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {open.map((t) => (
         <p key={t.from} className="mt-2 text-sm text-card-yellow">Empate sin definir: {t.teams.map((x) => x.team_name).join(", ")}.</p>
       ))}
