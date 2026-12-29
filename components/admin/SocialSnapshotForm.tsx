@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/select";
 import { saveSocialSnapshotAction } from "@/lib/social-actions";
 import { PLATFORM_LABELS, type SocialPlatform } from "@/lib/social-platforms";
-import { todayUTC } from "@/lib/date-range";
+import { todayAR } from "@/lib/date-range";
 import type { Database } from "@/types/supabase";
 
 type SocialAccountRow = Database["public"]["Tables"]["social_accounts"]["Row"];
@@ -74,7 +74,7 @@ export function SocialSnapshotForm({
     accounts[0];
 
   const [accountId, setAccountId] = useState(defaultAccount?.id ?? "");
-  const [capturedAt, setCapturedAt] = useState(todayUTC());
+  const [capturedAt, setCapturedAt] = useState(todayAR());
   const [fields, setFields] = useState<FieldValues>(EMPTY_FIELDS);
   const [isPending, startTransition] = useTransition();
 
@@ -139,7 +139,7 @@ export function SocialSnapshotForm({
           <input
             type="date"
             value={capturedAt}
-            max={todayUTC()}
+            max={todayAR()}
             onChange={(e) => setCapturedAt(e.target.value)}
             className="rounded-md border border-chalk-line bg-pitch-deep px-3 py-2 text-[15px] text-chalk outline-none [color-scheme:dark] focus:border-chalk"
           />

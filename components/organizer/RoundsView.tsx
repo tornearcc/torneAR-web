@@ -14,6 +14,7 @@ import { useLive, type LiveScore } from "@/components/organizer/use-live";
 import { usePanel } from "@/components/organizer/panel-context";
 import { Button } from "@/components/ui/button";
 import { parseDraft, type ScoreDraft } from "@/lib/torneos/panel-logic";
+import { trackOrganizer } from "@/lib/organizer-usage";
 import { openMatchSheets } from "@/lib/torneos/print";
 import {
   currentRoundIndex,
@@ -115,6 +116,7 @@ export function RoundsView({ openMatchId }: { openMatchId: string | null }) {
         continue;
       }
       saved += 1;
+      trackOrganizer("resultado", detail.tournament.id);
       clearDraft(m.match_id);
     }
     await reload();
@@ -134,6 +136,7 @@ export function RoundsView({ openMatchId }: { openMatchId: string | null }) {
     const error = await openMatchSheets(ids);
     setPrinting(false);
     if (error) toast.error(error);
+    else trackOrganizer("planilla", detail.tournament.id);
   };
 
   const toPlay = round.matches.filter((m) => !isMatchClosed(m.status));

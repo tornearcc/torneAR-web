@@ -41,8 +41,8 @@ export async function fetchLogsPage(filters: LogFilters): Promise<LogsPage> {
   // usando `lt`, porque `lte '2026-08-19'` se interpreta como las 00:00 de ese
   // día y se comería los logs de la última jornada.
   query = query
-    .gte("created_at", `${filters.range.from}T00:00:00Z`)
-    .lt("created_at", `${nextDay(filters.range.to)}T00:00:00Z`);
+    .gte("created_at", `${filters.range.from}T00:00:00-03:00`)
+    .lt("created_at", `${nextDay(filters.range.to)}T00:00:00-03:00`);
 
   if (filters.levels.length > 0) {
     query = query.in("level", filters.levels);

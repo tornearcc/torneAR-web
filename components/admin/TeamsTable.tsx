@@ -65,6 +65,7 @@ export function TeamsTable({ teams, zones }: { teams: AdminTeamRow[]; zones: str
                     {!team.isActive ? (
                       <span className="ml-2 text-sm text-chalk-faint">(dado de baja)</span>
                     ) : null}
+                    {team.tournamentOnly ? <span className="ml-2 text-sm text-chalk-faint">(de torneo)</span> : null}
                   </div>
                 </td>
                 <td data-label="Zona" className="px-3 py-3 text-chalk-dim">

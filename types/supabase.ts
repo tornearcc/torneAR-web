@@ -2563,6 +2563,7 @@ export type Database = {
           shield_url: string | null
           updated_at: string
           zone: string
+          tournament_only: boolean
         }
         Insert: {
           category: Database["public"]["Enums"]["team_category"]
@@ -2584,6 +2585,7 @@ export type Database = {
           shield_url?: string | null
           updated_at?: string
           zone: string
+          tournament_only?: boolean
         }
         Update: {
           category?: Database["public"]["Enums"]["team_category"]
@@ -2605,6 +2607,7 @@ export type Database = {
           shield_url?: string | null
           updated_at?: string
           zone?: string
+          tournament_only?: boolean
         }
         Relationships: []
       }
@@ -3239,6 +3242,7 @@ export type Database = {
           matches_created: number
           matches_finished: number
           matches_scheduled: number
+          tournament_finished: number
         }[]
       }
       dashboard_ambassador_rewards: {
@@ -3324,6 +3328,25 @@ export type Database = {
           message: string
           profile_id: string
           username: string
+        }[]
+      }
+      dashboard_journey: {
+        Args: { p_from?: string; p_to?: string; p_zone?: string }
+        Returns: Json
+      }
+      dashboard_stuck_matches: {
+        Args: { p_zone?: string }
+        Returns: {
+          match_id: string
+          match_type: Database["public"]["Enums"]["match_type"]
+          members_a: number
+          members_b: number
+          needed: number
+          reason: string
+          since: string
+          team_a: string
+          team_b: string
+          zone: string
         }[]
       }
       dashboard_growth_summary: {
