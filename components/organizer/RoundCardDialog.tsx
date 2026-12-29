@@ -25,10 +25,12 @@ export function RoundCardDialog({ round, onClose }: { round: FixtureRound | null
   const [drawn, setDrawn] = useState<string | null>(null);
 
   const options = useMemo(() => {
-    const qualify = division?.stages.find((s) => s.kind === "LIGA")?.qualify_per_group ?? null;
+    const league = division?.stages.find((s) => s.kind === "LIGA");
+    const qualify = league?.qualify_per_group ?? null;
+    const plata = league?.plata_per_group ?? null;
     const list: { label: string; content: CardContent }[] = round ? [{ label: round.name, content: roundCard(round) }] : [];
     for (const { zone, rows } of standingsByZone(standings)) {
-      list.push({ label: zone ? `Tabla zona ${zone}` : "Tabla", content: standingsCard(rows, zone, qualify) });
+      list.push({ label: zone ? `Tabla zona ${zone}` : "Tabla", content: standingsCard(rows, zone, qualify, plata) });
     }
     return list;
   }, [round, standings, division]);
