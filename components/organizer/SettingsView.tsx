@@ -17,7 +17,8 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { copyText } from "@/lib/torneos/copy";
 import { categoryLabel, STATUS_LABEL } from "@/lib/torneos/labels";
 import { buildTournamentShareMessage } from "@/lib/torneos/tournament-link";
-import { setTournamentStatus, updateTournament, upsertTournamentDivision, type DivisionInput, type DivisionTemplate, type TournamentPatch } from "@/lib/torneos/tournaments-api";
+import { closeCheckWarning } from "@/lib/torneos/tournament-helpers";
+import { getTournamentCloseCheck, setTournamentStatus, updateTournament, upsertTournamentDivision, type DivisionInput, type DivisionTemplate, type TournamentPatch } from "@/lib/torneos/tournaments-api";
 import { fetchZones, type VenueOption } from "@/lib/torneos/venues";
 import { cn } from "@/lib/utils";
 
@@ -87,6 +88,7 @@ function StatusDialog({ change, onClose }: { change: Change; onClose: () => void
 function StatusSection({ isOwner }: { isOwner: boolean }) {
   const { detail, entries, fixture } = usePanel();
   const [change, setChange] = useState<Change | null>(null);
+  const [checking, setChecking] = useState(false);
   const t = detail.tournament;
   const accepted = entries.filter((e) => e.status === "ACEPTADO").length;
   const checks = [
@@ -95,6 +97,16 @@ function StatusSection({ isOwner }: { isOwner: boolean }) {
     { ok: accepted >= 2, label: accepted === 1 ? "1 equipo aceptado" : `${accepted} equipos aceptados` },
     { ok: fixture.length > 0, label: fixture.length > 0 ? `Fixture armado (${fixture.length} partidos)` : "Fixture sin armar" },
   ];
+  /** Antes de terminar, dice qué quedaría sin definir. */
+  const pick = async (c: Change) => {
+    if (c !== FINISH) return setChange(c);
+    setChecking(true);
+    const r = await getTournamentCloseCheck(t.id);
+    setChecking(false);
+    if (r.error !== null) return void toast.error(r.error);
+    const warning = closeCheckWarning(r.data);
+    setChange(warning ? { ...c, title: "Todavía falta algo", action: "Terminar igual", message: `${warning} ${c.message}` } : c);
+  };
   const main: Partial<Record<typeof t.status, Change[]>> = { BORRADOR: [PUBLISH, START_NOW], INSCRIPCION: [START], EN_CURSO: [FINISH], FINALIZADO: [REOPEN] };
 
   return (
@@ -118,7 +130,7 @@ function StatusSection({ isOwner }: { isOwner: boolean }) {
       <div className="mt-4 flex flex-wrap gap-2">
         {isOwner
           ? (main[t.status] ?? []).map((c, i) => (
-              <Button key={c.title} variant={i === 0 && (t.status === "BORRADOR" || t.status === "INSCRIPCION") ? "default" : "outline"} onClick={() => setChange(c)}>
+              <Button key={c.title} variant={i === 0 && (t.status === "BORRADOR" || t.status === "INSCRIPCION") ? "default" : "outline"} disabled={checking} onClick={() => void pick(c)}>
                 {c === PUBLISH ? "Publicar y abrir la inscripción" : c.title}
               </Button>
             ))

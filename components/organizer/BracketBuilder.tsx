@@ -4,12 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowLeftRight, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { FIELD } from "@/components/organizer/field";
+import { TieBreaks } from "@/components/organizer/TieBreaks";
 import { usePanel } from "@/components/organizer/panel-context";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { keepBracketOrder } from "@/lib/torneos/panel-logic";
 import type { BracketProposal, BracketProposalSlot, TournamentDivision } from "@/lib/torneos/schemas";
-import { bracketRoundName, isMatchClosed, swapBracketSlots } from "@/lib/torneos/tournament-helpers";
+import { bracketRoundName, isMatchClosed, swapBracketSlots, tableTies, tiesThatMatter } from "@/lib/torneos/tournament-helpers";
 import { createBracket, proposeBracket, updateBracketOptions, updateTournamentStage } from "@/lib/torneos/tournaments-api";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +24,7 @@ interface Props {
 
 /** Armar la llave: la propuesta sale de la tabla, se ajustan los cruces y se confirma. */
 export function BracketBuilder({ division, stageId, rebuilding, onCancel, onBuilt }: Props) {
-  const { fixture, loadedAt, reload } = usePanel();
+  const { fixture, standings, loadedAt, reload } = usePanel();
   const [proposal, setProposal] = useState<BracketProposal | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [slots, setSlots] = useState<BracketProposalSlot[]>([]);
@@ -68,6 +69,7 @@ export function BracketBuilder({ division, stageId, rebuilding, onCancel, onBuil
   };
 
   const pending = fixture.filter((m) => m.stage_kind === "LIGA" && !isMatchClosed(m.status)).length;
+  const openTie = tiesThatMatter(tableTies(standings), league?.qualify_per_group ?? null).some((t) => !t.resolved);
   const size = proposal?.size ?? 0;
   const rounds = size > 1 ? Math.round(Math.log2(size)) : 0;
 
@@ -105,6 +107,7 @@ export function BracketBuilder({ division, stageId, rebuilding, onCancel, onBuil
         ) : null}
       </div>
 
+      <TieBreaks />
       {error ? <p role="alert" className="mt-8 text-card-yellow">{error}</p> : null}
       {!proposal && !error ? <p className="mt-8 text-chalk-dim">Armando la propuesta…</p> : null}
       {proposal && slots.length > 0 ? (
@@ -154,7 +157,7 @@ export function BracketBuilder({ division, stageId, rebuilding, onCancel, onBuil
         open={confirming}
         onOpenChange={setConfirming}
         title="Confirmar la llave"
-        message={rebuilding ? "Se borra la llave anterior, que no tiene resultados, con sus horarios, y se arma esta." : "Se crean los partidos de la primera ronda. Podés volver a armarla hasta que cargues el primer resultado."}
+        message={`${openTie ? "Hay un empate sin definir: si seguís, esos equipos quedan por orden alfabético. " : ""}${rebuilding ? "Se borra la llave anterior, que no tiene resultados, con sus horarios, y se arma esta." : "Se crean los partidos de la primera ronda. Podés volver a armarla hasta que cargues el primer resultado."}`}
         confirmLabel="Confirmar"
         loading={busy}
         onConfirm={() => void confirm()}

@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { FIELD } from "@/components/organizer/field";
 import { usePanel } from "@/components/organizer/panel-context";
+import { useDiscardGuard } from "@/components/organizer/use-discard-guard";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { addTournamentSanction, getEntryPlayers, setAutoSanctionMatches, type DivisionSanctionRow, type EntryPlayerRow } from "@/lib/torneos/tournaments-api";
@@ -31,6 +32,8 @@ export function SanctionDialog({ kind, onClose }: { kind: SanctionKind; onClose:
   const teams = entries.filter((e) => e.status === "ACEPTADO").sort((a, b) => a.team_name.localeCompare(b.team_name, "es"));
   const team = teams.find((e) => e.entry_id === entryId);
   const rows = players?.entryId === entryId ? players.rows : null;
+
+  const { requestClose, discardDialog } = useDiscardGuard(entryId !== "" || reason.trim() !== "", onClose);
 
   const pickTeam = async (id: string) => {
     setEntryId(id);
@@ -64,7 +67,7 @@ export function SanctionDialog({ kind, onClose }: { kind: SanctionKind; onClose:
   };
 
   return (
-    <Dialog open onOpenChange={(o) => !o && !busy && onClose()}>
+    <Dialog open onOpenChange={(o) => !o && !busy && requestClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-xl">{suspending ? "Suspender a un jugador" : "Quitar puntos a un equipo"}</DialogTitle>
@@ -95,11 +98,12 @@ export function SanctionDialog({ kind, onClose }: { kind: SanctionKind; onClose:
           <input value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} className={cn(FIELD, "mt-1.5")} />
         </label>
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose} disabled={busy}>Cancelar</Button>
+          <Button variant="ghost" onClick={requestClose} disabled={busy}>Cancelar</Button>
           <Button onClick={() => void save()} disabled={busy || !validAmount || !team || (suspending && !playerId)}>
             {busy ? <Loader2 className="animate-spin" aria-hidden /> : null} Guardar sanción
           </Button>
         </DialogFooter>
+        {discardDialog}
       </DialogContent>
     </Dialog>
   );

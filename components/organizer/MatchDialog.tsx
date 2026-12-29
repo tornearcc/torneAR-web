@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Shield } from "@/components/organizer/Shield";
@@ -8,6 +9,7 @@ import { usePanel } from "@/components/organizer/panel-context";
 import { LiveStrip } from "@/components/organizer/LiveStrip";
 import { useLive } from "@/components/organizer/use-live";
 import { ValidatePanel } from "@/components/organizer/ValidatePanel";
+import { useDiscardGuard } from "@/components/organizer/use-discard-guard";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { resultSignature } from "@/lib/torneos/panel-logic";
@@ -29,6 +31,7 @@ import {
   deleteTournamentMatch,
   getMatchProposals,
   getMatchSuspendedPlayers,
+  getDivisionBracket,
   getTournamentMatch,
   submitTournamentResult,
 } from "@/lib/torneos/tournaments-api";
@@ -67,12 +70,15 @@ export function MatchDialog({ matchId, startScore, onClose, onSaved }: Props) {
   const [version, setVersion] = useState(0);
   const [ownResult, setOwnResult] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const { requestClose, discardDialog } = useDiscardGuard(dirty, onClose);
 
   const load = useCallback(async () => {
     const r = await fetchMatch(matchId);
     if (r.error !== null) setError(r.error);
     else {
       setLoaded(r.data);
+      setDirty(false);
       setVersion((v) => v + 1);
     }
   }, [matchId]);
@@ -86,7 +92,7 @@ export function MatchDialog({ matchId, startScore, onClose, onSaved }: Props) {
   const validating = !!loaded && !closed && loaded.proposals.length > 0 && !ownResult;
 
   return (
-    <Dialog open onOpenChange={(o) => !o && !busy && onClose()}>
+    <Dialog open onOpenChange={(o) => !o && !busy && requestClose()}>
       <DialogContent className="flex max-h-[92dvh] flex-col gap-0 p-0 sm:max-w-5xl">
         <DialogHeader className="px-6 pb-4 pt-6">
           <DialogTitle className="text-xl">{validating ? "Validar resultado" : closed ? "Corregir resultado" : "Cargar resultado"}</DialogTitle>
@@ -102,8 +108,9 @@ export function MatchDialog({ matchId, startScore, onClose, onSaved }: Props) {
         ) : loaded && !loaded.detail.can_load ? (
           <p className="px-6 pb-6">No podés cargar este partido: es de tu propio equipo o no tenés permiso en este torneo.</p>
         ) : loaded ? (
-          <ResultEditor key={version} loaded={loaded} startScore={startScore} closed={closed} busy={busy} onBusy={setBusy} onClose={onClose} onReload={load} onSaved={onSaved} />
+          <ResultEditor key={version} loaded={loaded} startScore={startScore} closed={closed} busy={busy} onBusy={setBusy} onDirty={setDirty} onClose={requestClose} onReload={load} onSaved={onSaved} />
         ) : null}
+        {discardDialog}
       </DialogContent>
     </Dialog>
   );
@@ -117,6 +124,7 @@ function ResultEditor({
   closed,
   busy,
   onBusy,
+  onDirty,
   onClose,
   onReload,
   onSaved,
@@ -126,11 +134,13 @@ function ResultEditor({
   closed: boolean;
   busy: boolean;
   onBusy: (b: boolean) => void;
+  onDirty: (d: boolean) => void;
   onClose: () => void;
   onReload: () => Promise<void>;
   onSaved: () => Promise<void>;
 }) {
-  const { detail: panel, canManage, reload } = usePanel();
+  const router = useRouter();
+  const { detail: panel, canManage, fixture, reload } = usePanel();
   const { detail, suspended } = loaded;
   const { match } = detail;
   const isLive = match.status === "EN_VIVO";
@@ -157,6 +167,25 @@ function ResultEditor({
   const withPenalties = needsPenalties(match.stage_kind, shownA, shownB, null);
   const penaltiesMissing = withPenalties && penA === penB;
 
+  const values = JSON.stringify([ownA, ownB, penA, penB, form]);
+  const [initial] = useState(values);
+  useEffect(() => onDirty(values !== initial), [values, initial, onDirty]);
+  const bracketNote =
+    match.stage_kind === "LIGA" && fixture.some((m) => m.stage_kind === "LLAVE")
+      ? " La llave ya está armada: si cambian los puestos, los cruces quedan como están hasta que la vuelvas a armar."
+      : "";
+
+  /** La llave quedó con una tabla vieja: se avisa al guardar, con el camino a la llave. */
+  const warnStaleBracket = async () => {
+    if (!bracketNote) return;
+    const r = await getDivisionBracket(match.division_id);
+    if (!r.data?.table_changed) return;
+    toast.warning("Cambió la tabla y la llave quedó con los cruces de antes.", {
+      duration: 12_000,
+      action: { label: "Ver la llave", onClick: () => router.push(`/organizador/${panel.tournament.id}/llave`) },
+    });
+  };
+
   /** Otra persona pudo tocarlo desde la app mientras esto estaba abierto. */
   const changedMeanwhile = async () => {
     const now = await getTournamentMatch(match.id);
@@ -180,6 +209,7 @@ function ResultEditor({
         return;
       }
       toast.success(success);
+      await warnStaleBracket();
       await onSaved();
     } finally {
       onBusy(false);
@@ -268,6 +298,7 @@ function ResultEditor({
                 : confirm === "annul"
                 ? "El partido sale de la fecha y deja de contar para la tabla y los goleadores. No se puede deshacer."
                 : "Se recalculan el puntaje de los dos equipos, la tabla y los goleadores."}
+              {confirm === "delete" ? null : bracketNote}
             </p>
             <ConfirmButtons
               busy={busy}

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ImageDown } from "lucide-react";
 import { RoundCardDialog } from "@/components/organizer/RoundCardDialog";
 import { StandingsTable, standingsByZone } from "@/components/organizer/StandingsTable";
+import { TieBreaks } from "@/components/organizer/TieBreaks";
 import { usePanel } from "@/components/organizer/panel-context";
 import { Button } from "@/components/ui/button";
 
@@ -22,6 +23,7 @@ export function StandingsView() {
         ) : null}
       </div>
       {zones.length === 0 ? <p className="mt-6 text-chalk-dim">La tabla aparece cuando haya equipos anotados.</p> : null}
+      <TieBreaks />
       {zones.map(({ zone, rows }) => (
         <section key={zone ?? "unica"} className="mt-8">
           {zone ? <h2 className="chalk-rule">Zona {zone}</h2> : null}

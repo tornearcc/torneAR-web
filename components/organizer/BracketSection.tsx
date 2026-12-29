@@ -73,7 +73,14 @@ export function BracketSection() {
           {canManage && !hasResults ? <Button variant="outline" onClick={() => setRebuilding(true)}><RefreshCw aria-hidden /> Volver a armar</Button> : null}
         </div>
       </div>
-      <p className="mt-1 text-chalk-dim">Tocá un partido para cargar el resultado. El que gana pasa solo a la ronda siguiente.</p>
+      {canManage && bracket.table_changed && !bracket.brackets.some((b) => b.champion) ? (
+        <p role="status" className="mt-4 max-w-prose rounded-md border border-card-yellow/50 p-3 text-[15px]">
+          {hasResults
+            ? "La tabla cambió después de armar la llave. Como ya tiene resultados, los cruces quedan como estaban."
+            : "La tabla cambió después de armar la llave: los cruces son los de antes. Con «Volver a armar» quedan al día."}
+        </p>
+      ) : null}
+      <p className="mt-3 text-chalk-dim">Tocá un partido para cargar el resultado. El que gana pasa solo a la ronda siguiente.</p>
       <BracketBoard bracket={bracket} onOpenMatch={setOpen} />
       {open ? (
         <MatchDialog

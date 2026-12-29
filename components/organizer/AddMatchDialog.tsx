@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { FIELD } from "@/components/organizer/field";
 import { Field } from "@/components/organizer/form";
 import { usePanel } from "@/components/organizer/panel-context";
+import { useDiscardGuard } from "@/components/organizer/use-discard-guard";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { fromLocalInputs, roundIdForZone } from "@/lib/torneos/panel-logic";
@@ -32,6 +33,8 @@ export function AddMatchDialog({ rounds, current, onClose, onAdded }: { rounds: 
   const [created, setCreated] = useState<string | null>(null);
 
   const already = a && b ? fixture.find((m) => m.stage_kind === "LIGA" && [m.team_a_id, m.team_b_id].includes(a) && [m.team_a_id, m.team_b_id].includes(b)) : undefined;
+
+  const { requestClose, discardDialog } = useDiscardGuard(!!(a || b || date || time), onClose);
 
   const save = async () => {
     const at = fromLocalInputs(date, time);
@@ -73,7 +76,7 @@ export function AddMatchDialog({ rounds, current, onClose, onAdded }: { rounds: 
   );
 
   return (
-    <Dialog open onOpenChange={(o) => !o && !busy && onClose()}>
+    <Dialog open onOpenChange={(o) => !o && !busy && requestClose()}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-xl">Sumar un partido</DialogTitle>
@@ -100,9 +103,10 @@ export function AddMatchDialog({ rounds, current, onClose, onAdded }: { rounds: 
         {already ? <p className="text-sm text-card-yellow">Ojo: ya se enfrentan en {already.round_name}.</p> : null}
         {error ? <p role="alert" className="text-sm text-card-red">{error}</p> : null}
         <DialogFooter>
-          <Button variant="ghost" disabled={busy} onClick={onClose}>Cancelar</Button>
+          <Button variant="ghost" disabled={busy} onClick={requestClose}>Cancelar</Button>
           <Button disabled={busy || !a || !b} onClick={() => void save()}>{busy ? <Loader2 className="animate-spin" aria-hidden /> : null} Sumar partido</Button>
         </DialogFooter>
+        {discardDialog}
       </DialogContent>
     </Dialog>
   );

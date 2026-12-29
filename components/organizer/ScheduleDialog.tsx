@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { FIELD } from "@/components/organizer/field";
 import { usePanel } from "@/components/organizer/panel-context";
+import { useDiscardGuard } from "@/components/organizer/use-discard-guard";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { fromLocalInputs, toLocalInputs } from "@/lib/torneos/panel-logic";
@@ -45,6 +46,8 @@ export function ScheduleDialog({ round, onClose }: { round: FixtureRound; onClos
     const b = rows[m.match_id];
     return !done.includes(m.match_id) && (a.date !== b.date || a.time !== b.time || a.venue !== b.venue);
   });
+
+  const { requestClose, discardDialog } = useDiscardGuard(changed.length > 0, onClose);
 
   const copyFirst = () => {
     const first = rows[matches[0].match_id];
@@ -90,7 +93,7 @@ export function ScheduleDialog({ round, onClose }: { round: FixtureRound; onClos
   };
 
   return (
-    <Dialog open onOpenChange={(o) => !o && !saving && onClose()}>
+    <Dialog open onOpenChange={(o) => !o && !saving && requestClose()}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle className="text-xl">Horarios y canchas · {round.name}</DialogTitle>
@@ -125,12 +128,13 @@ export function ScheduleDialog({ round, onClose }: { round: FixtureRound; onClos
           })}
         </ul>
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose} disabled={saving}>Cancelar</Button>
+          <Button variant="ghost" onClick={requestClose} disabled={saving}>Cancelar</Button>
           <Button onClick={() => void save()} disabled={saving || changed.length === 0}>
             {saving ? <Loader2 className="animate-spin" aria-hidden /> : null}
             {changed.length > 1 ? `Guardar ${changed.length} partidos` : "Guardar y avisar"}
           </Button>
         </DialogFooter>
+        {discardDialog}
       </DialogContent>
     </Dialog>
   );
