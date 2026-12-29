@@ -12,7 +12,9 @@ export function StandingsView() {
   const { standings, division } = usePanel();
   const [sharing, setSharing] = useState(false);
   const zones = standingsByZone(standings);
-  const qualify = division?.stages.find((s) => s.kind === "LIGA")?.qualify_per_group ?? null;
+  const league = division?.stages.find((s) => s.kind === "LIGA");
+  const qualify = league?.qualify_per_group ?? null;
+  const plata = league?.plata_per_group ?? null;
 
   return (
     <div className="max-w-4xl">
@@ -27,10 +29,10 @@ export function StandingsView() {
       {zones.map(({ zone, rows }) => (
         <section key={zone ?? "unica"} className="mt-8">
           {zone ? <h2 className="chalk-rule">Zona {zone}</h2> : null}
-          <StandingsTable rows={rows} qualify={qualify} />
+          <StandingsTable rows={rows} qualify={qualify} plata={plata} />
         </section>
       ))}
-      {qualify !== null && zones.length > 0 ? (
+      {qualify !== null && !plata && zones.length > 0 ? (
         <p className="mt-4 text-sm text-chalk-dim">Con el puesto resaltado, los {qualify} que clasifican{zones.length > 1 ? " por zona" : ""}.</p>
       ) : null}
       {sharing ? <RoundCardDialog round={null} onClose={() => setSharing(false)} /> : null}

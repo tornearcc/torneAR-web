@@ -1,5 +1,5 @@
 import type { DivisionStandingRow } from "@/lib/torneos/tournaments-api";
-import { formatMatchDay, formatMatchTime, formatScore, type FixtureRound } from "@/lib/torneos/tournament-helpers";
+import { bracketLabel, CUP_COLOR, cupForPosition, formatMatchDay, formatMatchTime, formatScore, type FixtureRound } from "@/lib/torneos/tournament-helpers";
 import { shieldSrc } from "@/lib/torneos/shield";
 import { themeFor } from "@/lib/torneos/theme";
 
@@ -25,7 +25,7 @@ export interface CardMatch {
 
 export type CardContent =
   | { kind: "fecha"; title: string; subtitle: string; matches: CardMatch[] }
-  | { kind: "tabla"; title: string; subtitle: string; qualify: number | null; rows: DivisionStandingRow[] };
+  | { kind: "tabla"; title: string; subtitle: string; qualify: number | null; plata: number | null; rows: DivisionStandingRow[] };
 
 const isPlayed = (status: string) => status === "FINALIZADO" || status === "WO_A" || status === "WO_B";
 
@@ -53,8 +53,8 @@ export function roundCard(round: FixtureRound): CardContent {
   };
 }
 
-export function standingsCard(rows: DivisionStandingRow[], zone: string | null, qualify: number | null): CardContent {
-  return { kind: "tabla", title: zone ? `Zona ${zone}` : "Tabla", subtitle: "Tabla de posiciones", qualify, rows };
+export function standingsCard(rows: DivisionStandingRow[], zone: string | null, qualify: number | null, plata: number | null): CardContent {
+  return { kind: "tabla", title: zone ? `Zona ${zone}` : "Tabla", subtitle: "Tabla de posiciones", qualify, plata, rows };
 }
 
 const GREEN = {
@@ -224,8 +224,10 @@ export async function drawCard(
   }
 
   const headH = 52;
+  const cups = content.qualify && content.plata ? { ORO: content.qualify, PLATA: content.plata } : null;
+  const legendH = cups ? 56 : 0;
   const n = Math.max(1, content.rows.length);
-  const rowH = Math.min(104, (area - headH) / n);
+  const rowH = Math.min(104, (area - headH - legendH) / n);
   const cols: [string, number, (r: DivisionStandingRow) => string][] = [
     ["PJ", w - pad - 250, (r) => String(r.played)],
     ["DG", w - pad - 145, (r) => (r.goal_diff > 0 ? `+${r.goal_diff}` : String(r.goal_diff))],
@@ -245,7 +247,12 @@ export async function drawCard(
     ctx.lineTo(w - pad, y0);
     ctx.stroke();
     ctx.textAlign = "center";
-    ctx.fillStyle = q ? ACCENT : FAINT;
+    const cup = cupForPosition(r.position, content.qualify, content.plata);
+    if (cup) {
+      ctx.fillStyle = CUP_COLOR[cup];
+      ctx.fillRect(pad - 14, y0 + 6, 8, rowH - 12);
+    }
+    ctx.fillStyle = cup ? CUP_COLOR[cup] : q ? ACCENT : FAINT;
     font(800, 44, display);
     ctx.fillText(String(r.position), pad + 24, cy);
     shield(r.shield_url ? images.get(r.shield_url) : null, r.team_name, pad + 62 + size / 2, cy, size);
@@ -260,4 +267,17 @@ export async function drawCard(
       ctx.fillText(value(r), x, cy);
     });
   });
+  if (cups) {
+    const y = top + headH + rowH * n + legendH / 2 + 8;
+    ctx.textAlign = "left";
+    font(700, 26, ui);
+    let x = pad;
+    for (const cup of ["ORO", "PLATA"] as const) {
+      ctx.fillStyle = CUP_COLOR[cup];
+      ctx.fillRect(x, y - 10, 20, 20);
+      ctx.fillStyle = DIM;
+      ctx.fillText(bracketLabel(cup), x + 32, y);
+      x += 32 + ctx.measureText(bracketLabel(cup)).width + 44;
+    }
+  }
 }

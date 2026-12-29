@@ -142,7 +142,9 @@ export function RoundsView({ openMatchId }: { openMatchId: string | null }) {
   const toPlay = round.matches.filter((m) => !isMatchClosed(m.status));
   const played = round.matches.length - toPlay.length;
   const zones = standingsByZone(standings);
-  const qualify = division?.stages.find((s) => s.kind === "LIGA")?.qualify_per_group ?? null;
+  const leagueStage = division?.stages.find((s) => s.kind === "LIGA");
+  const qualify = leagueStage?.qualify_per_group ?? null;
+  const plata = leagueStage?.plata_per_group ?? null;
 
   return (
     <div className="grid gap-x-10 gap-y-10 2xl:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_19rem]">
@@ -217,7 +219,7 @@ export function RoundsView({ openMatchId }: { openMatchId: string | null }) {
         {zones.map(({ zone, rows }) => (
           <section key={zone ?? "unica"}>
             <h2 className="chalk-rule">{zone ? `Zona ${zone}` : "Tabla"}</h2>
-            <StandingsTable rows={rows} qualify={qualify} compact />
+            <StandingsTable rows={rows} qualify={qualify} plata={plata} compact />
           </section>
         ))}
       </aside>
