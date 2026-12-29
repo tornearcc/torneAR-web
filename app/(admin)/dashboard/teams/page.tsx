@@ -1,9 +1,10 @@
 import { requireAdminAuth } from "@/lib/admin-guard";
-import { fetchTeamsPage, resolveTeamSearch } from "@/lib/teams-data";
+import { fetchTeamsPage, resolvePage, resolveTeamSearch, TEAMS_PAGE_SIZE } from "@/lib/teams-data";
 import { TeamsTable } from "@/components/admin/TeamsTable";
 import { TeamsToolbar } from "@/components/admin/TeamsToolbar";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageTransition } from "@/components/ui/PageTransition";
+import { Pagination } from "@/components/ui/Pagination";
 
 export default async function TeamsPage({
   searchParams,
@@ -15,8 +16,10 @@ export default async function TeamsPage({
   // (el 28/09 la respuesta sin login llevaba «No se pudieron cargar…»).
   await requireAdminAuth();
 
-  const search = resolveTeamSearch(await searchParams);
-  const result = await fetchTeamsPage(search);
+  const params = await searchParams;
+  const search = resolveTeamSearch(params);
+  const page = resolvePage(params);
+  const result = await fetchTeamsPage(search, page);
 
   return (
     <PageTransition className="gap-6">
@@ -25,7 +28,7 @@ export default async function TeamsPage({
         description={
           result.error
             ? "Zonas y excepciones al candado de zona."
-            : `${result.rows.length.toLocaleString("es-AR")} ${result.rows.length === 1 ? "equipo" : "equipos"}. Un equipo cambia de zona una vez por temporada${result.seasonName ? ` (${result.seasonName})` : ""}; acá se hacen las excepciones.`
+            : `${result.total.toLocaleString("es-AR")} ${result.total === 1 ? "equipo" : "equipos"}. Un equipo cambia de zona una vez por temporada${result.seasonName ? ` (${result.seasonName})` : ""}; acá se hacen las excepciones.`
         }
       />
 
@@ -36,7 +39,10 @@ export default async function TeamsPage({
           No se pudieron cargar los equipos: {result.error}
         </p>
       ) : (
-        <TeamsTable teams={result.rows} zones={result.zones} />
+        <>
+          <TeamsTable teams={result.rows} zones={result.zones} />
+          <Pagination page={page} size={TEAMS_PAGE_SIZE} total={result.total} />
+        </>
       )}
     </PageTransition>
   );

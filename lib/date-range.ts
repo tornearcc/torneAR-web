@@ -46,16 +46,14 @@ export interface ResolvedRange {
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * Fecha de hoy en UTC, como YYYY-MM-DD.
+ * Fecha de hoy en Argentina, como YYYY-MM-DD.
  *
- * UTC y no la zona local del servidor a propósito: las RPCs comparan contra
- * `current_date` de Postgres, que en Supabase corre en UTC. Si el runtime de
- * Next resolviera "hoy" en otra zona, el último día de la serie podría pedirse
- * fuera del rango que la base considera existente y el gráfico terminaría con
- * un día fantasma en 0.
+ * Zona fija y no la del servidor: las funciones `dashboard_*` de la base
+ * corren con `timezone = America/Argentina/Buenos_Aires`, así que las dos
+ * puntas cortan el día a la misma medianoche.
  */
-export function todayUTC(): string {
-  return new Date().toISOString().slice(0, 10);
+export function todayAR(): string {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
 }
 
 function isValidISODate(value: string): boolean {
@@ -92,7 +90,7 @@ export function resolveDateRange(params: {
   from?: string | string[];
   to?: string | string[];
 }): ResolvedRange {
-  const today = todayUTC();
+  const today = todayAR();
   const rawPreset = firstParam(params.range);
   const preset: RangePreset = RANGE_PRESETS.includes(rawPreset as RangePreset)
     ? (rawPreset as RangePreset)

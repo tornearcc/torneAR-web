@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   MapPinPlus,
   Radar,
+  Route,
   Scale,
   Settings,
   Share2,
@@ -55,6 +56,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   {
     title: "Crecimiento",
     items: [
+      { href: "/dashboard/journey", label: "Recorrido", icon: Route },
       { href: "/dashboard/growth", label: "Crecimiento", icon: TrendingUp },
       { href: "/dashboard/viral", label: "Viralidad", icon: Share2 },
       { href: "/dashboard/ambassadors", label: "Embajadores", icon: Handshake },

@@ -7,6 +7,7 @@ import { standingsByZone } from "@/components/organizer/StandingsTable";
 import { usePanel } from "@/components/organizer/panel-context";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { trackOrganizer } from "@/lib/organizer-usage";
 import { downloadUrl } from "@/lib/torneos/print";
 import { CARD_SIZE, drawCard, roundCard, standingsCard, type CardContent, type CardFormat } from "@/lib/torneos/round-card";
 import type { FixtureRound } from "@/lib/torneos/tournament-helpers";
@@ -65,6 +66,7 @@ export function RoundCardDialog({ round, onClose }: { round: FixtureRound | null
       const url = URL.createObjectURL(await blob());
       downloadUrl(url, `${slug(name)}-${slug(option.label)}${format === "historia" ? "-historia" : ""}.png`);
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      trackOrganizer("placa", detail.tournament.id);
     } catch {
       toast.error("No se pudo descargar la placa.");
     }
@@ -73,6 +75,7 @@ export function RoundCardDialog({ round, onClose }: { round: FixtureRound | null
   const copy = async () => {
     try {
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob() })]);
+      trackOrganizer("placa", detail.tournament.id);
       toast.success("Imagen copiada: pegala en WhatsApp Web o donde quieras.");
     } catch {
       toast.error("Este navegador no deja copiar imágenes. Descargala.");

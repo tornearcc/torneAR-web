@@ -138,6 +138,8 @@ export interface ActivityPoint {
   matches_created: number;
   matches_scheduled: number;
   matches_finished: number;
+  /** Los de torneo van aparte: las otras tres columnas son solo partidos comunes. */
+  tournament_finished: number;
 }
 
 export async function fetchActivityTimeseries(
